@@ -30,6 +30,8 @@
     next: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none"/><line x1="19" x2="19" y1="5" y2="19"/></svg>`,
     volume: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
     mute: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>`,
+    chevronUp: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><polyline points="18 15 12 9 6 15"/></svg>`,
+    chevronDown: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><polyline points="6 9 12 15 18 9"/></svg>`,
     clock: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
     link: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
     alert: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`,

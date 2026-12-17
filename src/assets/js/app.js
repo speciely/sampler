@@ -19,6 +19,33 @@
     S.app.append(box);
   }
 
+  function setupExpandableDescription(wrap, desc, toggle) {
+    let expanded = false;
+    let resizeTimer = 0;
+
+    function measure() {
+      if (expanded) wrap.classList.remove('is-expanded');
+      const overflows = desc.scrollHeight > desc.clientHeight + 2;
+      if (expanded) wrap.classList.add('is-expanded');
+      toggle.hidden = !overflows;
+    }
+
+    toggle.addEventListener('click', () => {
+      expanded = !expanded;
+      wrap.classList.toggle('is-expanded', expanded);
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.textContent = expanded ? 'Less' : 'More…';
+      measure();
+    });
+
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(measure, 120);
+    });
+
+    measure();
+  }
+
   function renderApp(album, tracks) {
     document.documentElement.style.setProperty('--accent', album.accent);
     document.title = `${album.title} – ${album.artist}`;
@@ -37,7 +64,10 @@
             <p class="eyebrow">Album</p>
             <h1 class="hero-title" id="album-title"></h1>
             <p class="hero-artist" id="album-artist"></p>
-            <p class="hero-desc" id="album-desc" hidden></p>
+            <div class="hero-desc-wrap" id="album-desc-wrap" hidden>
+              <p class="hero-desc" id="album-desc"></p>
+              <button class="desc-toggle" id="desc-toggle" type="button" aria-expanded="false" aria-controls="album-desc" hidden>More…</button>
+            </div>
             <div class="hero-actions" id="hero-actions">
               <button class="play-circle" id="hero-play" type="button" aria-label="Play album" title="Play album">${S.icon('play')}</button>
             </div>
@@ -59,20 +89,28 @@
     const metaParts = [];
     if (album.year !== null) metaParts.push(String(album.year));
     metaParts.push(hasTracks ? `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}` : 'No tracks yet');
-    if (hasTracks && tracks.every((track) => track.duration !== null)) {
-      metaParts.push(S.formatTotal(tracks.reduce((sum, track) => sum + track.duration, 0)));
-    }
     artistLine.append(S.el('span', 'artist-name', album.artist));
     metaParts.forEach((part) => {
       const dot = S.el('span', 'dot', '•');
       dot.setAttribute('aria-hidden', 'true');
       artistLine.append(dot, S.el('span', 'meta-item', part));
     });
+    const totalDot = S.el('span', 'dot', '•');
+    totalDot.id = 'hero-total-dot';
+    totalDot.setAttribute('aria-hidden', 'true');
+    totalDot.hidden = true;
+    const totalEl = S.el('span', 'meta-item');
+    totalEl.id = 'hero-total';
+    totalEl.hidden = true;
+    artistLine.append(totalDot, totalEl);
 
     if (album.description) {
-      const descriptionEl = document.getElementById('album-desc');
-      descriptionEl.textContent = album.description;
-      descriptionEl.hidden = false;
+      const descWrap = document.getElementById('album-desc-wrap');
+      const descEl = document.getElementById('album-desc');
+      const descToggle = document.getElementById('desc-toggle');
+      descEl.textContent = album.description;
+      descWrap.hidden = false;
+      setupExpandableDescription(descWrap, descEl, descToggle);
     }
 
     const heroPlay = document.getElementById('hero-play');
@@ -120,6 +158,7 @@
 
     const player = S.initPlayer(album, tracks);
     S.bindPlayerEvents(player);
+    player.loadDurations();
   }
 
   async function main() {
