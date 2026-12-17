@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="cover-title cover-desc">
+  <title id="cover-title">Midnight Drive cover art</title>
+  <desc id="cover-desc">A dark road at night leading into green mist, with two glowing headlights near the horizon.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#030d0c"/>
+      <stop offset="0.45" stop-color="#0a2c26"/>
+      <stop offset="0.72" stop-color="#17594a"/>
+      <stop offset="1" stop-color="#08241f"/>
+    </linearGradient>
+    <radialGradient id="mist" cx="50%" cy="62%" r="58%">
+      <stop offset="0" stop-color="#4bb493" stop-opacity="0.5"/>
+      <stop offset="0.5" stop-color="#1f715c" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#061a16" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c2a23"/>
+      <stop offset="1" stop-color="#030b09"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1c19"/>
+      <stop offset="0.5" stop-color="#06120f"/>
+      <stop offset="1" stop-color="#020706"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fd9c6" stop-opacity="0.1"/>
+      <stop offset="0.55" stop-color="#a9e0cf" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#c8efe2" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="dash" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9e3b8" stop-opacity="0.35"/>
+      <stop offset="0.4" stop-color="#e9e3b8" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#f4efc9" stop-opacity="0.95"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fffef2" stop-opacity="1"/>
+      <stop offset="0.28" stop-color="#fbf6c9" stop-opacity="0.92"/>
+      <stop offset="0.6" stop-color="#e8e2a6" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#e8e2a6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beam" cx="50%" cy="0%" r="100%">
+      <stop offset="0" stop-color="#f6efb8" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#f6efb8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="46%" r="72%">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.6"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#sky)"/>
+  <ellipse cx="400" cy="480" rx="430" ry="250" fill="url(#mist)"/>
+
+  <!-- distant ridges -->
+  <path d="M0 462 L110 446 L190 458 L280 442 L360 460 L450 448 L560 462 L650 444 L730 458 L800 450 L800 520 L0 520 Z" fill="#071d19" opacity="0.85"/>
+  <path d="M0 474 C120 464 210 478 320 470 C430 462 540 478 650 470 C720 465 760 470 800 468 L800 540 L0 540 Z" fill="#05130f"/>
+
+  <!-- ground and road -->
+  <rect x="0" y="472" width="800" height="328" fill="url(#ground)"/>
+  <polygon points="386,470 414,470 748,800 52,800" fill="url(#road)"/>
+
+  <!-- road edge lines -->
+  <polygon points="386,470 388,470 68,800 52,800" fill="url(#edge)"/>
+  <polygon points="414,470 412,470 732,800 748,800" fill="url(#edge)"/>
+
+  <!-- center dashes in perspective -->
+  <g fill="url(#dash)">
+    <polygon points="399.2,476 400.8,476 400.9,481 399.1,481"/>
+    <polygon points="398.2,492 401.8,492 402.1,503 397.9,503"/>
+    <polygon points="396.6,522 403.4,522 404.2,544 395.8,544"/>
+    <polygon points="394,578 406,578 408,616 392,616"/>
+    <polygon points="389.5,672 410.5,672 414,742 386,742"/>
+    <polygon points="382,780 418,780 420,800 380,800"/>
+  </g>
+
+  <!-- headlight glow streaks on the asphalt -->
+  <ellipse cx="388" cy="560" rx="22" ry="46" fill="url(#beam)" opacity="0.9"/>
+  <ellipse cx="412" cy="560" rx="22" ry="46" fill="url(#beam)" opacity="0.9"/>
+
+  <!-- headlights -->
+  <circle cx="388" cy="510" r="34" fill="url(#lamp)"/>
+  <circle cx="412" cy="510" r="34" fill="url(#lamp)"/>
+  <circle cx="388" cy="510" r="5.4" fill="#fffef4"/>
+  <circle cx="412" cy="510" r="5.4" fill="#fffef4"/>
+
+  <!-- haze near the horizon and vignette -->
+  <rect x="0" y="430" width="800" height="150" fill="url(#mist)" opacity="0.55"/>
+  <rect width="800" height="800" fill="url(#vignette)"/>
+</svg>
