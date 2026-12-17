@@ -1,0 +1,6 @@
+# Track configuration. Every path is relative to src/content/
+title: "Neon Rain"
+# artist: "Your Name"                  # Optional. Defaults to the album artist.
+audio: "audio/neon-rain.mp3"
+# cover: "covers/neon-rain.jpg"        # Optional. Defaults to the album cover.
+duration: "0:10"
