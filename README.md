@@ -23,6 +23,13 @@ The template uses a clear, focused, Spotify-flat interface. It is built mobile-f
 - Fullscreen **Now playing** view with a large cover, opened from the bottom player bar (great on phones)
 - Track durations and total running time are read from the audio files automatically
 - Expandable album description: text longer than three lines is clamped with a **More…** button
+- Shuffle and repeat modes (off, all tracks, current track) in the fullscreen player and, from 600 px wide, in the bottom bar
+- Share button: opens the native share sheet on phones and copies the link everywhere else
+- Touch gestures: swipe up on the player bar to open the fullscreen player, swipe down to close it, swipe left or right to change tracks
+- Page languages: set `language` in `album.yml` to `en` or `de`; buttons, labels, and the page language switch automatically
+- App manifest with icons, so visitors can add the page to their home screen
+- Smooth entrance and fullscreen animations, with full `prefers-reduced-motion` support
+- Accessibility: focus trap and inert background in the fullscreen dialog, readable accent colours for any `accent` value, and screen reader announcements for track and mode changes
 - Media Session metadata for lock-screen and media-key controls
 - Friendly error messages for missing or invalid config files
 - No framework, no build step, no npm install: plain HTML, CSS, and JavaScript
@@ -46,19 +53,23 @@ The demo album under `src/content/` is a complete working example. Replace it wi
 .
 ├── src/                          # Web root for GitHub Pages
 │   ├── index.html                # Page skeleton and metadata
+│   ├── manifest.webmanifest      # App manifest for installing on a home screen
 │   ├── .nojekyll                 # Tells GitHub Pages to skip Jekyll
 │   ├── favicon.svg               # Browser tab icon
 │   ├── assets/
 │   │   ├── css/
 │   │   │   ├── style.css         # Theme tokens, layout, responsive rules
-│   │   │   └── components.css    # Fullscreen player and expandable description
+│   │   │   ├── components.css    # Fullscreen player and expandable description
+│   │   │   └── enhancements.css  # Animations, modes, share button, gestures, contrast
 │   │   ├── js/
 │   │   │   ├── core.js           # Constants, icons, helpers
+│   │   │   ├── i18n.js           # Page language strings (English, German)
 │   │   │   ├── config.js         # YAML parser loader, YAML loading, validation
-│   │   │   ├── player.js         # Player markup, state, actions
-│   │   │   ├── player-events.js  # DOM, audio, keyboard, Media Session events
+│   │   │   ├── player.js         # Player markup, state, actions, fullscreen view
+│   │   │   ├── player-extras.js  # Shuffle, repeat, sharing, duration probing
+│   │   │   ├── player-events.js  # DOM, audio, gestures, keyboard, Media Session events
 │   │   │   └── app.js            # Album rendering and startup
-│   │   └── img/cover-placeholder.svg
+│   │   └── img/                  # Placeholder cover and app icons
 │   ├── content/                  # Everything you edit for your album
 │   │   ├── album.yml             # Album config and track order
 │   │   ├── tracks/               # One YAML file per track
@@ -88,6 +99,7 @@ Everything is configured in `src/content/album.yml`. All asset paths are relativ
 | `title` | yes | Album title. |
 | `artist` | yes | Main author of the album. Also the default artist for tracks. |
 | `year` | no | Release year, for example `2026`. |
+| `language` | no | Page language code: `en` or `de`. Defaults to `en`; other codes fall back to English. |
 | `description` | no | Short text below the artist line. Text longer than three lines is clamped with a **More…** button. |
 | `cover` | no | Album cover, for example `covers/album.jpg`. A placeholder is shown when missing. |
 | `accent` | no | Highlight colour as a hex value, for example `#1ed760`. Defaults to Spotify green. |
@@ -144,6 +156,9 @@ npx serve src
 - **Brand name:** change the top bar text and favicon in `src/index.html`.
 - **Layout:** all layout rules are mobile-first; larger screens are handled with `@media (min-width: ...)` blocks in `style.css`.
 - **Fullscreen player and description toggle:** edit `src/assets/css/components.css`. Both use the same CSS variables and accent colour as the rest of the page.
+- **Animations, modes, and share button:** edit `src/assets/css/enhancements.css`.
+- **Page texts:** edit the English and German strings in `src/assets/js/i18n.js`, then set `language` in `src/content/album.yml`.
+- **App name and icons:** edit `src/manifest.webmanifest` and replace the icons in `src/assets/img/`.
 
 ## Deploy on GitHub Pages
 
