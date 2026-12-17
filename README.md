@@ -47,7 +47,12 @@ The demo album under `src/content/` is a complete working example. Replace it wi
 │   ├── favicon.svg               # Browser tab icon
 │   ├── assets/
 │   │   ├── css/style.css         # Theme tokens, layout, responsive rules
-│   │   ├── js/app.js             # YAML loader, parser loader, renderer, player logic
+│   │   ├── js/
+│   │   │   ├── core.js           # Constants, icons, helpers
+│   │   │   ├── config.js         # YAML parser loader, YAML loading, validation
+│   │   │   ├── player.js         # Player markup, state, actions
+│   │   │   ├── player-events.js  # DOM, audio, keyboard, Media Session events
+│   │   │   └── app.js            # Album rendering and startup
 │   │   └── img/cover-placeholder.svg
 │   ├── content/                  # Everything you edit for your album
 │   │   ├── album.yml             # Album config and track order
