@@ -1,6 +1,127 @@
-User support information:
-- How to get help
-- Community resources
-- FAQ
-- Troubleshooting guide
-- Contact information
+# Support
+
+Need help with Speciely Sampler? This page explains where to get help and how to fix common problems.
+
+## How to get help
+
+1. Read the guides first:
+   - [`README.md`](README.md) — project overview, quick start, deployment
+   - [`src/README.md`](src/README.md) — full configuration reference for `album.yml` and track files
+2. Check the troubleshooting section below.
+3. Still stuck? Open an issue: <https://github.com/speciely/sampler/issues>
+
+When you open an issue, include:
+
+- what you tried to do and what you expected
+- what happened instead, including the exact error message shown on the page or in the browser console
+- your browser and device (for example "Safari on iPhone 15" or "Firefox 130 on Windows 11")
+- the relevant part of your `album.yml` or track YAML file, with any private information removed
+- whether the problem also happens with the unmodified demo content
+
+Please do not paste secrets, private links, or personal data into issues.
+
+## Community resources
+
+- Repository: <https://github.com/speciely/sampler>
+- Live demo: <https://speciely.github.io/sampler/>
+- Speciely organization: <https://github.com/speciely>
+- GitHub Pages documentation: <https://docs.github.com/pages>
+- YAML syntax basics: <https://yaml.org/spec/> (or use the short tips in [`src/README.md`](src/README.md#yaml-tips-for-non-coders))
+- Icons: <https://lucide.dev/>
+- GitHub Markdown for issues and pull requests: <https://docs.github.com/get-started/writing-on-github>
+
+Support is provided by volunteers on a best-effort basis. There is no guaranteed response time and no paid support.
+
+## FAQ and troubleshooting
+
+### The page shows "Could not load the album" or stays on "Loading album…"
+
+- **Opened the file directly?** The YAML files are loaded with `fetch`. Double-clicking `src/index.html` (`file://`) does not work. Serve the site over HTTP instead: `cd src && python3 -m http.server 8000`, then open <http://localhost:8000>.
+- **YAML syntax error?** The error card names the file and, for syntax errors, the line number. Check for tabs (use spaces), missing colons, wrong indentation, or unclosed quotes.
+- **Wrong path?** Paths in YAML are relative to `src/content/`. A track entry `tracks/01-song.yml` means `src/content/tracks/01-song.yml`.
+- **Required field missing?** `title` and `artist` are required in `album.yml`; every track needs `title` and `audio`.
+- **Invalid value?** `accent` must be a hex colour like `#1ed760`; link URLs must start with `http://`, `https://`, or `mailto:`; `duration` must look like `3:42` or be a number of seconds.
+- **YAML parser did not load?** The page fetches js-yaml 4.1.0 from jsDelivr (fallback: unpkg). Check your internet connection or content blocker and reload, or [self-host the parser](src/README.md#yaml-parser-and-self-hosting).
+
+### No tracks appear on the page
+
+`album.yml` probably has no entries under `tracks`, or the files are listed with the wrong path. Add entries in the order you want them to appear:
+
+```yaml
+tracks:
+  - "tracks/01-song.yml"
+  - "tracks/02-song.yml"
+```
+
+### The cover is missing or shows a placeholder
+
+- Check `cover` in `album.yml` (default cover) or in the track YAML (player cover for that track).
+- The path is relative to `src/content/`: `covers/album.jpg` means `src/content/covers/album.jpg`.
+- File names are case-sensitive on GitHub Pages, even if Windows or macOS hides that on your computer.
+- If the image is missing or fails to load, the page intentionally shows a neutral placeholder.
+- Use a common image format: JPG, PNG, WebP, or SVG.
+
+### A track does not play
+
+- The player shows a message naming the track. Check the `audio` path in that track's YAML file and confirm the file exists in `src/content/audio/`.
+- File names and folders are case-sensitive on GitHub Pages.
+- Try MP3 first (128–320 kbps); it is supported by every current browser. OGG, WAV, and M4A/AAC support varies by browser.
+- Check the browser console and the Network tab for a 404 (wrong path) or a decode error (unsupported or broken file).
+- Some browsers block playback until the visitor interacts with the page. Clicking a play button always counts as an interaction.
+
+### The page is blank or returns 404 on GitHub Pages
+
+- In **Settings → Pages → Build and deployment**, the source must be **Deploy from a branch**, branch **`main`**, folder **`/src`**.
+- The folder `/src` must contain `index.html`, `assets/`, and `content/`. Keep the `.nojekyll` file inside `src/`.
+- The URL includes the repository name: `https://<user>.github.io/<repo>/`. If you renamed the repository, use the new name.
+- Check the **Actions** or **Pages** status in the repository to see whether the deployment succeeded.
+
+### Changes do not show up after I push
+
+- Wait for the Pages deployment to finish. A new commit usually takes under a minute.
+- Reload with a hard refresh (Ctrl+F5 or Cmd+Shift+R) to bypass the browser cache.
+- YAML and audio files are requested with a revalidation cache policy, but GitHub Pages' content delivery network can still take a few minutes for some files.
+- Confirm you edited files in `src/` on the branch that Pages publishes (`main`).
+
+### On my phone I do not see a volume slider
+
+That is intentional. On narrow screens the player shows previous, play/pause, next, and the seek bar; volume is controlled with the device buttons. On wider screens a volume slider and mute button appear in the player bar.
+
+### The previous button restarts the song instead of going back
+
+If a track has been playing for more than 3 seconds, previous restarts it. Press previous again (or within the first 3 seconds) to jump to the previous track.
+
+### Can I show more than one album on one page?
+
+The template is focused on one album per site. Use one repository (or one copy of `src/`) per album. If you need multiple albums in one site, open an issue describing your use case.
+
+### Can I link to Spotify, Apple Music, or my website?
+
+Yes. Add entries under `links` in `album.yml`:
+
+```yaml
+links:
+  - label: "Website"
+    url: "https://example.com"
+```
+
+The buttons appear next to the play button.
+
+### Can I remove the "Sampler" name and logo?
+
+Yes. The template is MIT licensed. Edit the top bar in `src/index.html` and replace `src/favicon.svg`. Keep the license file and copyright notice in `LICENSE` for the template code.
+
+### A font, icon, or script does not load from another site
+
+The template's CSS, JavaScript, icons, and images are served from your own site. The only third-party request at runtime is the YAML parser script (js-yaml 4.1.0 from jsDelivr, with unpkg as fallback) described in [`src/README.md`](src/README.md#yaml-parser-and-self-hosting). If that request is blocked, the page shows a "Could not load the album" card. Check your connection or self-host the parser. External requests can also come from `https://` links or media URLs that you configure yourself in YAML; if one of those fails, check the URL.
+
+### Where do I report a security problem?
+
+Privately, through GitHub's vulnerability reporting. See [`SECURITY.md`](SECURITY.md). Do not open a public issue for security problems.
+
+## Contact
+
+- Bug reports and feature requests: <https://github.com/speciely/sampler/issues>
+- Security: [`SECURITY.md`](SECURITY.md)
+- Community behavior: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+- Organization: [github.com/speciely](https://github.com/speciely)

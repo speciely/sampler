@@ -1,0 +1,5 @@
+# Track configuration. Every path is relative to src/content/
+title: "Midnight Drive"
+artist: "Your Name"                    # Optional. Defaults to the album artist.
+audio: "audio/midnight-drive.mp3"      # MP3, OGG, WAV, M4A or AAC
+duration: "0:06"                       # Optional. Shown until the audio loads.

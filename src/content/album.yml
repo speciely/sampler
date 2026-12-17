@@ -1,0 +1,21 @@
+# Album configuration for Speciely Sampler.
+# Every path is relative to this folder: src/content/
+# See src/README.md for the full reference.
+
+title: "Midnight Drive"
+artist: "Your Name"            # Main author of the album
+year: 2026
+description: "A short demo album that ships with Sampler. Replace this text, the cover, and the tracks with your own release."
+cover: "covers/album.svg"      # Default cover for tracks without their own cover
+accent: "#1ed760"              # Highlight colour in hex. Defaults to Spotify green.
+
+# Optional buttons next to the play button. Remove this block if you do not need it.
+links:
+  - label: "Template docs"
+    url: "https://github.com/speciely/sampler#readme"
+
+# Order of the track list. One YAML file per track.
+tracks:
+  - "tracks/01-midnight-drive.yml"
+  - "tracks/02-neon-rain.yml"
+  - "tracks/03-slow-tide.yml"

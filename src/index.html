@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <meta name="description" content="An album showcase built with Speciely Sampler.">
+  <title>Sampler</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/player.js"></script>
+  <script defer src="assets/js/player-events.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Sampler home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </span>
+      <span class="brand-name">Sampler</span>
+    </a>
+  </header>
+
+  <main id="main" class="page">
+    <div id="app" class="app" aria-busy="true">
+      <section class="state" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-text">Loading album…</p>
+      </section>
+    </div>
+  </main>
+
+  <div id="player-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <div class="noscript">
+      <p><strong>Sampler needs JavaScript.</strong></p>
+      <p>Enable JavaScript in your browser to load the album from the YAML files.</p>
+    </div>
+  </noscript>
+</body>
+</html>
