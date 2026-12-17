@@ -1,1 +1,194 @@
+# Sampler website (`src/`)
 
+This folder is the **web root** of your album website. GitHub Pages publishes this folder directly (classic static hosting: branch `main`, folder `/src`). There is no build step.
+
+You only need to edit files in [`content/`](content/). Everything else is the template.
+
+## Folder overview
+
+```text
+src/
+├── index.html                 # Page skeleton (title, top bar, containers)
+├── favicon.svg                # Browser tab icon
+├── .nojekyll                  # Keeps GitHub Pages from running Jekyll
+├── assets/
+│   ├── css/style.css          # Spotify-flat theme and responsive layout
+│   ├── js/app.js              # Loads the YAML parser and YAML, renders the album, runs the player
+│   └── img/cover-placeholder.svg
+└── content/                   # ← Your album lives here
+    ├── album.yml              # Album details and track order
+    ├── tracks/                # One YAML file per track
+    ├── audio/                 # Your audio files
+    └── covers/                # Your cover art
+```
+
+All paths inside YAML files are relative to `content/`. For example, `covers/album.jpg` means `src/content/covers/album.jpg` and `audio/my-song.mp3` means `src/content/audio/my-song.mp3`.
+
+## Publish your album in five steps
+
+1. **Album details:** open `content/album.yml` and change `title`, `artist`, `year`, `description`, `cover`, and `accent`.
+2. **Covers:** put your images into `content/covers/` (album cover and, if you want, one cover per track).
+3. **Audio:** put your audio files into `content/audio/`.
+4. **Tracks:** create one YAML file per song in `content/tracks/` and list these files under `tracks` in `album.yml`. The order in that list is the order on the page.
+5. **Commit and push** to `main`. GitHub Pages republishes the page automatically.
+
+The files in `content/` currently contain a demo album called *Midnight Drive* with three tracks. Delete or replace them when you add your own release.
+
+## `album.yml` reference
+
+```yaml
+title: "Midnight Drive"        # Required
+artist: "Your Name"            # Required, main author of the album
+year: 2026                     # Optional, release year
+description: "Short album text." # Optional, shown under the artist line
+cover: "covers/album.jpg"      # Optional, default cover for all tracks
+accent: "#1ed760"              # Optional, highlight colour in hex
+
+links:                         # Optional buttons next to the play button
+  - label: "Website"
+    url: "https://example.com"
+  - label: "Email"
+    url: "mailto:hello@example.com"
+
+tracks:                        # Required, top to bottom
+  - "tracks/01-midnight-drive.yml"
+  - "tracks/02-neon-rain.yml"
+  - "tracks/03-slow-tide.yml"
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `title` | yes | Shows as the big album heading and in the browser tab. |
+| `artist` | yes | Main author. Used for every track that has no `artist` of its own. |
+| `year` | no | Number such as `2026`. Shows in the artist line. |
+| `description` | no | Plain text. Line breaks become spaces. |
+| `cover` | no | Image file path or `https://` URL. If it is missing or fails to load, a neutral placeholder appears. |
+| `accent` | no | Hex colour such as `#1ed760`, `#f59e0b`, or `#ff4d6d`. Default: Spotify green. |
+| `links` | no | List of `label` + `url` buttons. URLs must start with `http://`, `https://`, or `mailto:`. Remove the block if unused. |
+| `tracks` | yes | List of track YAML files in display order. Can be empty (`tracks: []`) to show the album without songs. |
+
+## Track file reference
+
+Create a file such as `content/tracks/01-my-song.yml`:
+
+```yaml
+title: "My Song"                   # Required, display title
+artist: "Your Name"                # Optional, defaults to album artist
+audio: "audio/my-song.mp3"         # Required, audio file path or https:// URL
+cover: "covers/my-song.jpg"        # Optional, defaults to the album cover
+duration: "3:42"                   # Optional, "m:ss", "h:mm:ss", or seconds
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `title` | yes | Display title in the track list and player. |
+| `artist` | no | Defaults to the album `artist`. Use it for features or different spellings. |
+| `audio` | yes | Path relative to `content/`, or a full `https://` URL. |
+| `cover` | no | Track cover in the player bar. Defaults to the album `cover`. |
+| `duration` | no | Shown in the track list until the browser reads the real duration. If omitted, the duration appears after the track has loaded once. |
+
+## Add, reorder, or remove songs
+
+- **Add:** copy your audio file to `content/audio/`, copy an existing track YAML in `content/tracks/`, edit `title` and `audio`, then add the YAML path to the `tracks` list in `album.yml`.
+- **Reorder:** change the order of the entries in the `tracks` list. The page numbers tracks automatically.
+- **Remove:** delete the entry from the `tracks` list. You can then delete the track YAML and audio file if you no longer need them.
+- **Rename:** keep the path in `album.yml` identical to the file name in `content/tracks/`. Case matters, including on Windows.
+
+## YAML tips for non-coders
+
+- YAML uses **spaces** for indentation, never tabs. Two spaces per level is a good rule.
+- Keep the colon after a field name, for example `title: "My Song"`.
+- Put text in double quotes, especially when it contains `:`, `#`, `"`, or starts with a special character.
+- List entries start with a dash and a space: `  - "tracks/01-song.yml"`.
+- Comments start with `#`. They are ignored by the page.
+- If a YAML file has a syntax error, the page shows a red error card with the file name and line number. Fix the line and reload.
+
+## Audio and image recommendations
+
+**Audio**
+
+- **MP3** is the safest choice for all browsers (128–320 kbps).
+- OGG, WAV, and M4A/AAC usually work too, but support differs by browser. Test on the browsers your visitors use.
+- Files live in `content/audio/`. Keep the names simple (lowercase letters, numbers, hyphens).
+- The browser only loads `metadata` at first and streams the rest when a track starts.
+
+**Images**
+
+- Square images work best, for example 800 × 800 to 1500 × 1500 pixels.
+- JPG, PNG, WebP, and SVG are supported by the browser.
+- Large images slow down the first load. Compress covers where possible; the demo cover is a small SVG under 5 KB.
+
+## What the page does
+
+- Loads the YAML parser from a pinned CDN script with SRI (skipped when `window.jsyaml` already exists).
+- Loads `content/album.yml`, then all track files listed in `tracks`, and validates the fields.
+- Renders the album header, track list, and a sticky player bar.
+- Plays the first track when you click the big play button. Clicking a row plays that track. Next/previous wrap around; the previous button restarts the current track after 3 seconds. Playback stops after the last track.
+- Supports the space bar to play/pause when focus is not in a control, a seek bar, and desktop volume/mute controls. On phones, the player shows the track info, previous/play/next, and the seek bar; volume is controlled by the device.
+- Uses the Media Session API where available, so lock-screen and headphone controls show the current track.
+- Shows a neutral placeholder when a cover is missing or broken, and a clear error card when a YAML file is missing or invalid.
+- Uses `prefers-reduced-motion` and visible focus styles for accessibility.
+
+## Preview locally
+
+YAML files are loaded with `fetch`, so the page must be served over HTTP. Opening `index.html` by double-clicking does not work.
+
+```bash
+cd src
+python3 -m http.server 8000
+# Open http://localhost:8000
+```
+
+Or with Node.js installed:
+
+```bash
+npx serve src
+```
+
+## Deploy with GitHub Pages
+
+1. Repository **Settings → Pages → Build and deployment**.
+2. **Source:** `Deploy from a branch`.
+3. **Branch:** `main`, **folder:** `/src`, then **Save**.
+4. Push to `main` and wait for the Pages deployment to finish. The site appears at `https://<user>.github.io/<repo>/`.
+
+No GitHub Actions workflow is needed because there is no build step. Keep `.nojekyll` inside `src/` so files and folders are served unchanged.
+
+> The `main` branch is protected in the Speciely repository. Contributors open a branch and a pull request; see [`../CONTRIBUTING.md`](../CONTRIBUTING.md). Users who created their own repository from the template can commit to their own `main`.
+
+## Change the look or the code
+
+- **Accent colour:** set `accent` in `album.yml` (no CSS edit needed).
+- **Global theme:** edit the CSS variables at the top of `assets/css/style.css` (`--bg`, `--text`, `--text-muted`, `--font-sans`, `--border`, and so on).
+- **Brand:** edit the top bar in `index.html`, the page `<title>`, and `favicon.svg`.
+- **Behaviour or markup:** edit `assets/js/app.js`. Album and track text is inserted with `textContent`; keep it that way for safety. Icons are inline Lucide SVGs in `app.js` and `index.html`.
+- **YAML parser:** `app.js` loads js-yaml 4.1.0 (MIT) from a pinned CDN script; see [YAML parser and self-hosting](#yaml-parser-and-self-hosting).
+
+If you change which YAML fields exist, update this file, `../README.md`, and `../AGENTS.md` too.
+
+## YAML parser and self-hosting
+
+The template does not store a copy of the YAML parser. When the page opens, `assets/js/app.js` loads [js-yaml 4.1.0](https://github.com/nodeca/js-yaml) from jsDelivr. If that fails, it tries unpkg. Both requests are pinned to version 4.1.0 and verified with Subresource Integrity (SRI), so a modified file is rejected by the browser. If both CDNs are unreachable, the page shows a "Could not load the album" card with a parser message.
+
+If you want **no third-party requests at runtime**, self-host the parser:
+
+1. Download `js-yaml.min.js` 4.1.0 from <https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js>.
+2. Save it as `src/assets/js/js-yaml.min.js`.
+3. Add this line to `src/index.html` before the `app.js` script tag:
+
+   ```html
+   <script defer src="assets/js/js-yaml.min.js"></script>
+   ```
+
+When `window.jsyaml` already exists, `app.js` skips the CDN loader automatically. If you self-host it, keep the js-yaml license notice in your repository (MIT License, Copyright (C) 2011-2015 by Vitaly Puzrin).
+
+## Problems?
+
+- **"Could not load the album" card:** read its message. Common causes are a missing file, a wrong path, or a YAML indentation error (tabs or a missing space). Check that you opened the page through a web server, not `file://`.
+- **Parser did not load:** the page could not reach the CDN for js-yaml. Check your internet connection or content blocker and reload, or [self-host the parser](#yaml-parser-and-self-hosting).
+- **A track does not play:** confirm the `audio` path matches the file in `content/audio/` exactly and that the format is supported by your browser.
+- **Cover does not show:** confirm the `cover` path matches the file in `content/covers/` exactly. Until then, the placeholder is shown.
+- **404 on GitHub Pages:** check that Pages uses branch `main` and folder `/src`, and that the URL includes the repository name.
+- **Changes do not show up:** wait for the Pages deployment to finish, then reload with a hard refresh.
+
+More help is in [`../SUPPORT.md`](../SUPPORT.md).
