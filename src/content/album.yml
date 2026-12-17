@@ -5,6 +5,7 @@
 title: "Midnight Drive"
 artist: "Your Name"            # Main author of the album
 year: 2026
+language: "en"                 # Page language: "en" or "de". Other codes fall back to English.
 description: "Midnight Drive is a short demo release that ships with Sampler, a small template for showing your own music directly on your website. Replace this text, the cover, and the three demo tracks with your own album. The layout adapts to phones, tablets, and desktops, and all text, cover art, and audio files are configured in simple YAML files."
 cover: "covers/album.svg"      # Default cover for tracks without their own cover
 accent: "#1ed760"              # Highlight colour in hex. Defaults to Spotify green.
