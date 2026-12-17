@@ -9,19 +9,23 @@ You only need to edit files in [`content/`](content/). Everything else is the te
 ```text
 src/
 ├── index.html                 # Page skeleton (title, top bar, containers)
+├── manifest.webmanifest       # App manifest (install on home screen)
 ├── favicon.svg                # Browser tab icon
 ├── .nojekyll                  # Keeps GitHub Pages from running Jekyll
 ├── assets/
 │   ├── css/
 │   │   ├── style.css          # Spotify-flat theme and responsive layout
-│   │   └── components.css     # Fullscreen player and expandable description
+│   │   ├── components.css     # Fullscreen player and expandable description
+│   │   └── enhancements.css   # Animations, modes, share button, gestures, contrast
 │   ├── js/
 │   │   ├── core.js            # Constants, icons, helper functions
+│   │   ├── i18n.js            # Page language strings (English, German)
 │   │   ├── config.js          # Loads js-yaml and the album YAML, validates fields
-│   │   ├── player.js          # Player markup, state, playback actions
-│   │   ├── player-events.js   # DOM, audio, keyboard, and Media Session events
+│   │   ├── player.js          # Player markup, state, playback actions, fullscreen view
+│   │   ├── player-extras.js   # Shuffle, repeat, sharing, automatic durations
+│   │   ├── player-events.js   # DOM, audio, gestures, keyboard, Media Session events
 │   │   └── app.js             # Renders the album page and starts the app
-│   └── img/cover-placeholder.svg
+│   └── img/                   # Placeholder cover and app icons
 └── content/                   # ← Your album lives here
     ├── album.yml              # Album details and track order
     ├── tracks/                # One YAML file per track
@@ -33,7 +37,7 @@ All paths inside YAML files are relative to `content/`. For example, `covers/alb
 
 ## Publish your album in five steps
 
-1. **Album details:** open `content/album.yml` and change `title`, `artist`, `year`, `description`, `cover`, and `accent`.
+1. **Album details:** open `content/album.yml` and change `title`, `artist`, `year`, `language`, `description`, `cover`, and `accent`.
 2. **Covers:** put your images into `content/covers/` (album cover and, if you want, one cover per track).
 3. **Audio:** put your audio files into `content/audio/`.
 4. **Tracks:** create one YAML file per song in `content/tracks/` and list these files under `tracks` in `album.yml`. The order in that list is the order on the page.
@@ -47,6 +51,7 @@ The files in `content/` currently contain a demo album called *Midnight Drive* w
 title: "Midnight Drive"        # Required
 artist: "Your Name"            # Required, main author of the album
 year: 2026                     # Optional, release year
+language: "en"                 # Optional, page language: "en" or "de"
 description: "Short album text." # Optional, shown under the artist line
 cover: "covers/album.jpg"      # Optional, default cover for all tracks
 accent: "#1ed760"              # Optional, highlight colour in hex
@@ -68,6 +73,7 @@ tracks:                        # Required, top to bottom
 | `title` | yes | Shows as the big album heading and in the browser tab. |
 | `artist` | yes | Main author. Used for every track that has no `artist` of its own. |
 | `year` | no | Number such as `2026`. Shows in the artist line. |
+| `language` | no | Page language: `en` or `de`. Switches the page texts and the `lang` attribute. Default: `en`; other codes fall back to English. |
 | `description` | no | Plain text. Line breaks become spaces. Text longer than three lines is clamped with a **More…** button that expands it. |
 | `cover` | no | Image file path or `https://` URL. If it is missing or fails to load, a neutral placeholder appears. |
 | `accent` | no | Hex colour such as `#1ed760`, `#f59e0b`, or `#ff4d6d`. Default: Spotify green. |
@@ -133,6 +139,12 @@ duration: "3:42"                   # Optional override, "m:ss", "h:mm:ss", or se
 - Renders the album header, track list, and a sticky player bar. Long album descriptions are clamped to three lines and can be expanded with **More…**.
 - Plays the first track when you click the big play button. Clicking a row plays that track. Next/previous wrap around; the previous button restarts the current track after 3 seconds. Playback stops after the last track.
 - Opens a fullscreen **Now playing** view with a large cover, seek bar, and controls when you click or tap the track info in the player bar. Close it with the down chevron or Escape; both players stay in sync.
+- Plays tracks in order, in shuffle mode (each track once in random order), or with repeat off, all tracks, or current track. Shuffle and repeat buttons are in the fullscreen player and, from 600 px wide, in the bottom bar.
+- Shares the page with the **Share** button in the album header or fullscreen player. Phones open the system share sheet; other browsers copy the link.
+- Supports touch gestures: swipe up on the player bar to open the fullscreen player, swipe down to close it, and swipe left or right on the artwork or player bar to change tracks.
+- Shows labels and messages in English or German, based on `language` in `album.yml`.
+- Includes a web app manifest (`manifest.webmanifest`), so visitors can add the page to their home screen with its name and green note icon.
+- Traps keyboard focus inside the fullscreen dialog, marks the page behind it as inactive for screen readers, announces track and mode changes, and picks readable accent colours for any `accent` value.
 - Supports the space bar to play/pause when focus is not in a control, a seek bar, and desktop volume/mute controls. On phones, the player shows the track info, previous/play/next, and the seek bar; volume is controlled by the device.
 - Uses the Media Session API where available, so lock-screen and headphone controls show the current track.
 - Shows a neutral placeholder when a cover is missing or broken, and a clear error card when a YAML file is missing or invalid.
@@ -174,8 +186,10 @@ Classic static hosting also still works: choose **Source:** `Deploy from a branc
 - **Accent colour:** set `accent` in `album.yml` (no CSS edit needed).
 - **Global theme:** edit the CSS variables at the top of `assets/css/style.css` (`--bg`, `--text`, `--text-muted`, `--font-sans`, `--border`, and so on).
 - **Fullscreen player and description toggle:** edit `assets/css/components.css`. It uses the same theme variables and accent colour.
-- **Brand:** edit the top bar in `index.html`, the page `<title>`, and `favicon.svg`.
-- **Behaviour or markup:** edit the scripts in `assets/js/`: `core.js` (constants, icons, helpers), `config.js` (YAML loading and validation), `player.js` and `player-events.js` (player), `app.js` (rendering and startup). Album and track text is inserted with `textContent`; keep it that way for safety. Icons are inline Lucide SVGs in `core.js` and `index.html`.
+- **Animations, modes, and share button:** edit `assets/css/enhancements.css`.
+- **Page texts:** edit the English and German strings in `assets/js/i18n.js`, then set `language` in `content/album.yml`. Static text in `index.html` uses `data-i18n` attributes.
+- **Brand and app icon:** edit the top bar in `index.html`, the page `<title>`, and `favicon.svg`. Edit `manifest.webmanifest` and the icons in `assets/img/` for the home screen name and icon.
+- **Behaviour or markup:** edit the scripts in `assets/js/`: `core.js` (constants, icons, helpers, colour contrast), `i18n.js` (translations), `config.js` (YAML loading and validation), `player.js` (player markup and playback), `player-extras.js` (shuffle, repeat, sharing, durations), `player-events.js` (events and gestures), `app.js` (rendering and startup). Album and track text is inserted with `textContent`; keep it that way for safety. Icons are inline Lucide SVGs in `core.js` and `index.html`.
 - **YAML parser:** `config.js` loads js-yaml 4.1.0 (MIT) from a pinned CDN script; see [YAML parser and self-hosting](#yaml-parser-and-self-hosting).
 
 If you change which YAML fields exist, update this file, `../README.md`, and `../AGENTS.md` too.
@@ -203,6 +217,8 @@ When `window.jsyaml` already exists, `config.js` skips the CDN loader automatica
 - **A track does not play:** confirm the `audio` path matches the file in `content/audio/` exactly and that the format is supported by your browser.
 - **Cover does not show:** confirm the `cover` path matches the file in `content/covers/` exactly. Until then, the placeholder is shown.
 - **404 on GitHub Pages:** check that **Settings → Pages** uses **Source:** `GitHub Actions` (or branch `main` and folder `/src` for classic hosting), that the **Deploy to GitHub Pages** workflow run succeeded, and that the URL includes the repository name.
+- **Some texts are still English:** set `language: "de"` (or `"en"`) in `content/album.yml`. Other language codes fall back to English; to add a language, copy the `de` block in `assets/js/i18n.js`.
+- **The share button copies the link instead of opening a menu:** browsers without the Web Share API copy the link to the clipboard and show a short message. Sharing needs `https://` and a supported browser (most phones).
 - **Changes do not show up:** wait for the **Deploy to GitHub Pages** workflow run to finish, then reload with a hard refresh.
 
 More help is in [`../SUPPORT.md`](../SUPPORT.md).
