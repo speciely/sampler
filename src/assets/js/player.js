@@ -1,5 +1,5 @@
 /*
- * Speciely Sampler — player bar markup, fullscreen view, and playback actions.
+ * Speciely Sampler — player bar markup, fullscreen view, playback modes, and actions.
  * S.initPlayer(album, tracks) returns an API object used by player-events.js.
  */
 (() => {
@@ -9,14 +9,15 @@
 
   S.initPlayer = function initPlayer(album, tracks) {
     document.body.classList.add('has-player');
+    const t = S.t;
 
     S.playerRoot.innerHTML = `
-      <div class="fullscreen-player" id="fullscreen-player" role="dialog" aria-modal="true" aria-label="Now playing" hidden>
+      <div class="fullscreen-player" id="fullscreen-player" role="dialog" aria-modal="true" aria-labelledby="fs-heading" hidden>
         <div class="fs-inner">
           <div class="fs-top">
-            <button class="icon-btn" id="fs-close" type="button" aria-label="Close full player" title="Close">${S.icon('chevronDown')}</button>
-            <span class="fs-heading">Now playing</span>
-            <span aria-hidden="true"></span>
+            <button class="icon-btn" id="fs-close" type="button" aria-label="${t('closePlayer')}" title="${t('closePlayer')}">${S.icon('chevronDown')}</button>
+            <span class="fs-heading" id="fs-heading">${t('nowPlaying')}</span>
+            <button class="icon-btn" id="fs-share" type="button" aria-label="${t('share')}" title="${t('share')}">${S.icon('share')}</button>
           </div>
           <div class="fs-art">
             <div class="fs-cover-wrap"><img class="fs-cover" id="fs-cover" width="640" height="640" alt=""></div>
@@ -26,22 +27,24 @@
             <span class="fs-artist" id="fs-artist"></span>
           </div>
           <div class="fs-timeline">
-            <input class="range" id="fs-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek" disabled>
+            <input class="range" id="fs-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="${t('seek')}" disabled>
             <div class="fs-times">
               <span class="time" id="fs-time-current">0:00</span>
               <span class="time" id="fs-time-total">0:00</span>
             </div>
           </div>
           <div class="fs-controls">
-            <button class="icon-btn" id="fs-btn-prev" type="button" aria-label="Previous track" title="Previous track">${S.icon('prev')}</button>
-            <button class="player-toggle fs-toggle" id="fs-btn-toggle" type="button" aria-label="Play" title="Play">${S.icon('play')}</button>
-            <button class="icon-btn" id="fs-btn-next" type="button" aria-label="Next track" title="Next track">${S.icon('next')}</button>
+            <button class="icon-btn mode-btn" id="fs-btn-shuffle" type="button" aria-label="${t('shuffle')}" aria-pressed="false" title="${t('shuffle')}">${S.icon('shuffle')}</button>
+            <button class="icon-btn" id="fs-btn-prev" type="button" aria-label="${t('previousTrack')}" title="${t('previousTrack')}">${S.icon('prev')}</button>
+            <button class="player-toggle fs-toggle" id="fs-btn-toggle" type="button" aria-label="${t('play')}" title="${t('play')}">${S.icon('play')}</button>
+            <button class="icon-btn" id="fs-btn-next" type="button" aria-label="${t('nextTrack')}" title="${t('nextTrack')}">${S.icon('next')}</button>
+            <button class="icon-btn mode-btn" id="fs-btn-repeat" type="button" aria-label="${t('repeatOffLabel')}" title="${t('repeatOffLabel')}">${S.icon('repeat')}</button>
           </div>
         </div>
       </div>
-      <footer class="player" id="player" aria-label="Player">
+      <footer class="player" id="player" aria-label="${t('playerLabel')}">
         <div class="player-inner">
-          <button class="player-now" id="btn-expand" type="button" aria-label="Open full player" aria-expanded="false" aria-controls="fullscreen-player" aria-haspopup="dialog">
+          <button class="player-now" id="btn-expand" type="button" aria-label="${t('openPlayer')}" aria-expanded="false" aria-controls="fullscreen-player" aria-haspopup="dialog">
             <span class="player-cover-wrap"><img class="player-cover" id="player-cover" width="54" height="54" alt=""></span>
             <span class="player-meta">
               <span class="player-title" id="player-title"></span>
@@ -50,18 +53,20 @@
             <span class="player-expand" aria-hidden="true">${S.icon('chevronUp')}</span>
           </button>
           <div class="player-controls">
-            <button class="icon-btn" id="btn-prev" type="button" aria-label="Previous track" title="Previous track">${S.icon('prev')}</button>
-            <button class="player-toggle" id="btn-toggle" type="button" aria-label="Play" title="Play">${S.icon('play')}</button>
-            <button class="icon-btn" id="btn-next" type="button" aria-label="Next track" title="Next track">${S.icon('next')}</button>
+            <button class="icon-btn mode-btn" id="btn-shuffle" type="button" aria-label="${t('shuffle')}" aria-pressed="false" title="${t('shuffle')}">${S.icon('shuffle')}</button>
+            <button class="icon-btn" id="btn-prev" type="button" aria-label="${t('previousTrack')}" title="${t('previousTrack')}">${S.icon('prev')}</button>
+            <button class="player-toggle" id="btn-toggle" type="button" aria-label="${t('play')}" title="${t('play')}">${S.icon('play')}</button>
+            <button class="icon-btn" id="btn-next" type="button" aria-label="${t('nextTrack')}" title="${t('nextTrack')}">${S.icon('next')}</button>
+            <button class="icon-btn mode-btn" id="btn-repeat" type="button" aria-label="${t('repeatOffLabel')}" title="${t('repeatOffLabel')}">${S.icon('repeat')}</button>
           </div>
           <div class="player-timeline">
             <span class="time" id="time-current">0:00</span>
-            <input class="range" id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek" disabled>
+            <input class="range" id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="${t('seek')}" disabled>
             <span class="time" id="time-total">0:00</span>
           </div>
           <div class="player-right">
-            <button class="icon-btn" id="btn-mute" type="button" aria-label="Mute" aria-pressed="false" title="Mute">${S.icon('volume')}</button>
-            <input class="range range--volume" id="volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+            <button class="icon-btn" id="btn-mute" type="button" aria-label="${t('mute')}" aria-pressed="false" title="${t('mute')}">${S.icon('volume')}</button>
+            <input class="range range--volume" id="volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="${t('volume')}">
           </div>
         </div>
       </footer>
@@ -72,6 +77,7 @@
 
     const els = {
       heroPlay: document.getElementById('hero-play'),
+      heroShare: document.getElementById('btn-share'),
       playerEl: document.getElementById('player'),
       btnExpand: document.getElementById('btn-expand'),
       playerCover: document.getElementById('player-cover'),
@@ -80,32 +86,76 @@
       btnToggle: document.getElementById('btn-toggle'),
       btnPrev: document.getElementById('btn-prev'),
       btnNext: document.getElementById('btn-next'),
+      btnShuffle: document.getElementById('btn-shuffle'),
+      btnRepeat: document.getElementById('btn-repeat'),
       btnMute: document.getElementById('btn-mute'),
       seek: document.getElementById('seek'),
       volume: document.getElementById('volume'),
       timeCurrent: document.getElementById('time-current'),
       timeTotal: document.getElementById('time-total'),
       fsEl: document.getElementById('fullscreen-player'),
+      fsInner: document.querySelector('#fullscreen-player .fs-inner'),
       fsClose: document.getElementById('fs-close'),
+      fsShare: document.getElementById('fs-share'),
       fsCover: document.getElementById('fs-cover'),
       fsTitle: document.getElementById('fs-title'),
       fsArtist: document.getElementById('fs-artist'),
       fsToggle: document.getElementById('fs-btn-toggle'),
       fsPrev: document.getElementById('fs-btn-prev'),
       fsNext: document.getElementById('fs-btn-next'),
+      fsShuffle: document.getElementById('fs-btn-shuffle'),
+      fsRepeat: document.getElementById('fs-btn-repeat'),
       fsSeek: document.getElementById('fs-seek'),
       fsTimeCurrent: document.getElementById('fs-time-current'),
       fsTimeTotal: document.getElementById('fs-time-total'),
     };
     const trackItems = Array.from(document.querySelectorAll('.track'));
     const trackButtons = trackItems.map((item) => item.querySelector('.track-btn'));
+    const inertTargets = [
+      document.querySelector('.skip-link'),
+      document.querySelector('.topbar'),
+      document.getElementById('main'),
+      els.playerEl,
+    ].filter(Boolean);
+    const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
-    const state = { currentIndex: 0, isPlaying: false, isSeeking: false, isFullscreenOpen: false, lastVolume: 1 };
+    const state = {
+      currentIndex: 0,
+      isPlaying: false,
+      isSeeking: false,
+      isFullscreenOpen: false,
+      lastVolume: 1,
+      shuffle: false,
+      repeat: 'off',
+      order: [],
+      queuePos: 0,
+      announcedIndex: -1,
+      lastFocused: null,
+    };
+    let fsCloseTimer = 0;
+
     if (tracks.length < 2) {
       els.btnPrev.disabled = true;
       els.btnNext.disabled = true;
       els.fsPrev.disabled = true;
       els.fsNext.disabled = true;
+      if (els.btnShuffle) els.btnShuffle.disabled = true;
+      if (els.fsShuffle) els.fsShuffle.disabled = true;
+    }
+
+    function focusEl(el) {
+      try {
+        el.focus({ preventScroll: true });
+      } catch (_) {
+        el.focus();
+      }
+    }
+
+    function setBackgroundInert(active) {
+      inertTargets.forEach((node) => {
+        if (active) node.setAttribute('inert', '');
+        else node.removeAttribute('inert');
+      });
     }
 
     function playerDuration() {
@@ -136,12 +186,12 @@
     }
 
     function updatePlayButtons() {
-      const albumLabel = state.isPlaying ? 'Pause album' : 'Play album';
+      const albumLabel = t(state.isPlaying ? 'pauseAlbum' : 'playAlbum');
       els.heroPlay.innerHTML = S.icon(state.isPlaying ? 'pause' : 'play');
       els.heroPlay.setAttribute('aria-label', albumLabel);
       els.heroPlay.setAttribute('title', albumLabel);
 
-      const label = state.isPlaying ? 'Pause' : 'Play';
+      const label = t(state.isPlaying ? 'pause' : 'play');
       const icon = S.icon(state.isPlaying ? 'pause' : 'play');
       [els.btnToggle, els.fsToggle].forEach((button) => {
         button.innerHTML = icon;
@@ -159,13 +209,18 @@
         if (active) button.setAttribute('aria-current', 'true');
         else button.removeAttribute('aria-current');
         const track = tracks[index];
-        button.setAttribute('aria-label', `${active && state.isPlaying ? 'Pause' : 'Play'} ${track.title} by ${track.artist}`);
+        button.setAttribute('aria-label', t(active && state.isPlaying ? 'pauseTrack' : 'playTrack', { title: track.title, artist: track.artist }));
       });
     }
 
     function syncPlayState() {
       updatePlayButtons();
       syncTrackList();
+      if (state.isPlaying && tracks.length && state.announcedIndex !== state.currentIndex) {
+        state.announcedIndex = state.currentIndex;
+        const track = tracks[state.currentIndex];
+        S.announce(t('announceTrack', { title: track.title, artist: track.artist }));
+      }
       if ('mediaSession' in navigator) {
         try {
           navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
@@ -196,7 +251,7 @@
         promise.catch((error) => {
           if (error && error.name === 'AbortError') return;
           if (audio.error) {
-            S.showToast(`Could not play "${tracks[state.currentIndex].title}". Check the path in its YAML file.`);
+            S.showToast(t('trackToastError', { title: tracks[state.currentIndex].title }));
           }
         });
       }
@@ -234,30 +289,6 @@
       else audio.pause();
     }
 
-    function stepTrack(delta) {
-      if (tracks.length < 2) {
-        audio.currentTime = 0;
-        return;
-      }
-      loadTrack((state.currentIndex + delta + tracks.length) % tracks.length, true);
-    }
-
-    function prevTrack() {
-      if (tracks.length < 2) {
-        audio.currentTime = 0;
-        return;
-      }
-      if (audio.currentTime > 3) {
-        audio.currentTime = 0;
-        return;
-      }
-      loadTrack((state.currentIndex - 1 + tracks.length) % tracks.length, true);
-    }
-
-    function nextTrack() {
-      stepTrack(1);
-    }
-
     function selectTrack(index) {
       if (index === state.currentIndex) togglePlay();
       else loadTrack(index, true);
@@ -265,7 +296,7 @@
 
     function syncMuteButton() {
       const muted = audio.muted || audio.volume === 0;
-      const label = muted ? 'Unmute' : 'Mute';
+      const label = t(muted ? 'unmute' : 'mute');
       els.btnMute.innerHTML = S.icon(muted ? 'mute' : 'volume');
       els.btnMute.setAttribute('aria-label', label);
       els.btnMute.setAttribute('title', label);
@@ -284,83 +315,44 @@
 
     function openFullscreen() {
       if (!tracks.length || state.isFullscreenOpen) return;
+      window.clearTimeout(fsCloseTimer);
       state.isFullscreenOpen = true;
+      state.lastFocused = document.activeElement && typeof document.activeElement.focus === 'function' ? document.activeElement : els.btnExpand;
       els.fsEl.hidden = false;
+      els.fsEl.classList.remove('is-open', 'is-closing');
+      setBackgroundInert(true);
+      void els.fsEl.offsetWidth;
+      els.fsEl.classList.add('is-open');
       document.body.classList.add('has-fullscreen');
       els.btnExpand.setAttribute('aria-expanded', 'true');
-      try {
-        els.fsClose.focus({ preventScroll: true });
-      } catch (_) {
-        els.fsClose.focus();
-      }
+      focusEl(els.fsClose);
     }
 
     function closeFullscreen() {
       if (!state.isFullscreenOpen) return;
       state.isFullscreenOpen = false;
-      els.fsEl.hidden = true;
+      els.fsEl.classList.remove('is-open', 'fs-dragging');
+      els.fsEl.style.opacity = '';
+      els.fsInner.style.transform = '';
       document.body.classList.remove('has-fullscreen');
       els.btnExpand.setAttribute('aria-expanded', 'false');
-      try {
-        els.btnExpand.focus({ preventScroll: true });
-      } catch (_) {
-        els.btnExpand.focus();
-      }
-    }
-
-    function refreshTotal() {
-      const totalEl = document.getElementById('hero-total');
-      const totalDot = document.getElementById('hero-total-dot');
-      if (!totalEl) return;
-      const allKnown = tracks.length > 0 && tracks.every((track) => track.duration !== null);
-      if (!allKnown) {
-        totalEl.hidden = true;
-        if (totalDot) totalDot.hidden = true;
+      window.clearTimeout(fsCloseTimer);
+      const finish = () => {
+        els.fsEl.hidden = true;
+        els.fsEl.classList.remove('is-closing');
+        setBackgroundInert(false);
+        const target = state.lastFocused && document.contains(state.lastFocused) ? state.lastFocused : els.btnExpand;
+        focusEl(target);
+      };
+      if (reduceMotion.matches) {
+        finish();
         return;
       }
-      totalEl.textContent = S.formatTotal(tracks.reduce((sum, track) => sum + track.duration, 0));
-      totalEl.hidden = false;
-      if (totalDot) totalDot.hidden = false;
+      els.fsEl.classList.add('is-closing');
+      fsCloseTimer = window.setTimeout(finish, 280);
     }
 
-    function setTrackDuration(index, seconds) {
-      if (!Number.isFinite(seconds) || seconds <= 0) return;
-      tracks[index].duration = seconds;
-      const cell = trackButtons[index].querySelector('.track-duration');
-      if (cell) cell.textContent = S.formatTime(seconds);
-      refreshTotal();
-    }
-
-    function readDuration(track) {
-      return new Promise((resolve) => {
-        const probe = new Audio();
-        let settled = false;
-        const timer = window.setTimeout(() => finish(null), 8000);
-        function finish(value) {
-          if (settled) return;
-          settled = true;
-          window.clearTimeout(timer);
-          resolve(value);
-        }
-        probe.preload = 'metadata';
-        probe.addEventListener('loadedmetadata', () => {
-          finish(Number.isFinite(probe.duration) && probe.duration > 0 ? probe.duration : null);
-        }, { once: true });
-        probe.addEventListener('error', () => finish(null), { once: true });
-        probe.src = track.audio;
-      });
-    }
-
-    async function loadDurations() {
-      refreshTotal();
-      for (let index = 0; index < tracks.length; index++) {
-        const duration = await readDuration(tracks[index]);
-        if (duration !== null) setTrackDuration(index, duration);
-      }
-      refreshTotal();
-    }
-
-    return {
+    const api = {
       album,
       tracks,
       audio,
@@ -374,16 +366,12 @@
       playAudio,
       loadTrack,
       togglePlay,
-      prevTrack,
-      nextTrack,
       selectTrack,
       syncMuteButton,
       applyVolume,
       openFullscreen,
       closeFullscreen,
-      refreshTotal,
-      setTrackDuration,
-      loadDurations,
     };
+    return api;
   };
 })();
