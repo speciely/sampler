@@ -97,6 +97,14 @@
       accent = albumRaw.accent.trim();
     }
 
+    let language = 'en';
+    if (albumRaw.language !== null && albumRaw.language !== undefined && albumRaw.language !== '') {
+      if (typeof albumRaw.language !== 'string' || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(albumRaw.language.trim())) {
+        throw new Error('"language" in content/album.yml must be a language code such as "en" or "de".');
+      }
+      language = albumRaw.language.trim();
+    }
+
     const links = [];
     if (albumRaw.links !== null && albumRaw.links !== undefined) {
       if (!Array.isArray(albumRaw.links)) {
@@ -157,6 +165,7 @@
       description: typeof albumRaw.description === 'string' ? albumRaw.description.trim() : '',
       cover: S.resolveAsset(albumRaw.cover, '"cover" in content/album.yml'),
       accent,
+      language,
       links,
     };
 
