@@ -92,6 +92,36 @@ That is intentional. On narrow screens the player shows previous, play/pause, ne
 
 If a track has been playing for more than 3 seconds, previous restarts it. Press previous again (or within the first 3 seconds) to jump to the previous track.
 
+### How do I change the page language?
+
+Set `language` in `album.yml` to `"en"` or `"de"`. Buttons, labels, messages, the total time format, and the page language (`<html lang>`) switch automatically. Other codes fall back to English. To add another language, copy the `de` block in `src/assets/js/i18n.js` and translate the values.
+
+### How do shuffle and repeat work?
+
+- **Shuffle** plays every track once in random order, then stops when repeat is off.
+- **Repeat** cycles through off → all tracks → current track. With repeat off, playback stops after the last track.
+- On phones, open the fullscreen player to reach both buttons. On screens 600 px and wider they also appear in the bottom player bar.
+
+### The share button copies the link instead of opening a share menu
+
+On phones that support the Web Share API, **Share** opens the system share sheet. On browsers without it, the page copies the link to the clipboard and shows a short message. If copying fails, check the clipboard permission for the site. The fullscreen player has a share button too.
+
+### Swipe gestures
+
+- Swipe up on the track info in the bottom player bar to open the fullscreen player.
+- Swipe left or right on the player bar, or on the artwork or track text in the fullscreen player, to go to the next or previous track.
+- Swipe down on the fullscreen artwork or track text to close the player.
+
+Every gesture has a button alternative (chevron, previous, next, close). Gestures only react to touch and pen input; mouse clicks work as before.
+
+### Can visitors install the page as an app?
+
+The page includes `src/manifest.webmanifest` and app icons. On phones, visitors can use **Add to Home Screen** to get a standalone icon that opens the album page. To change the app name, colours, or icons, edit `manifest.webmanifest` and replace the PNG files in `src/assets/img/`. The manifest name is static and is not read from `album.yml`.
+
+### Can I turn off the animations?
+
+The page follows the system setting **Reduce motion**. When it is on, the page and fullscreen animations are off and the fullscreen player opens and closes without delay. On Windows, macOS, iOS, and Android this setting is in the accessibility options.
+
 ### The album description is cut off with "More…"
 
 When `description` in `album.yml` is longer than three lines, the page shows the first three lines and a **More…** button. Visitors can click it to read the full text. Shorten the description if you do not want the button.

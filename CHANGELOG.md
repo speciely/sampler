@@ -12,11 +12,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Fullscreen **Now playing** view with a large cover and synced controls, opened from the track info in the bottom player bar.
 - Automatic track durations read from audio metadata, including the total running time in the album header.
 - Expandable album description: text longer than three lines is clamped and can be opened with a **More…** button.
+- Shuffle and repeat modes (off, all tracks, current track). Shuffle plays every track once in random order; repeat one replays the current track and repeat all wraps from the last track to the first.
+- Share button in the album header and fullscreen player. Uses the Web Share API when available and copies the link otherwise.
+- Touch gestures: swipe up on the player bar to open fullscreen, swipe down to close it, swipe left or right to change tracks.
+- Page languages: `language` in `album.yml` (`en` or `de`) switches interface texts, labels, and `<html lang>`; unsupported codes fall back to English.
+- Web app manifest `manifest.webmanifest` with 180, 192, 512, and maskable icons and a new `enhancements.css` stylesheet.
+- Entrance and fullscreen animations: cover scale-in, staggered controls, slide-up player bar, toast animation, drag-to-close, and track list stagger.
+- Accessibility: focus trap and `inert` background in the fullscreen dialog, focus restore, dialog labelling, live screen reader announcements for tracks and modes, readable accent colours for buttons and text, and reduced-motion support.
+- Media Session seek backward/forward handlers.
 
 ### Changed
 
 - The demo album description is longer so the **More…** button is visible, and the demo track YAML files no longer set `duration`.
-- Documentation now describes deployment through GitHub Actions.
+- Player code is split into `player.js` (markup, playback, fullscreen) and `player-extras.js` (shuffle, repeat, sharing, duration probing); translations live in `i18n.js`.
+- Documentation now describes deployment through GitHub Actions, the new player modes, gestures, share button, languages, and app manifest.
 
 ### Removed
 
