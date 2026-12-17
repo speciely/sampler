@@ -1,2 +1,11 @@
-# sampler
-Speciely Sampler - showcase your own music to a simple, ad-free website
+The face of your repository, this file should include:
+- Project name and description
+- Status badges (build status, test coverage, etc.)
+- Quick start guide
+- Installation instructions
+- Basic usage examples
+- Link to comprehensive documentatio
+- Prerequisites
+- Contributing guidelines reference
+- License information
+- Technologies used
