@@ -3,4 +3,4 @@ title: "Slow Tide"
 # artist: "Your Name"                  # Optional. Defaults to the album artist.
 audio: "audio/slow-tide.mp3"
 # cover: "covers/slow-tide.jpg"        # Optional. Defaults to the album cover.
-duration: "0:06"
+# duration: "0:06"                     # Optional override. Durations load automatically.

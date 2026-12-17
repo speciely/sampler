@@ -5,14 +5,14 @@
 title: "Midnight Drive"
 artist: "Your Name"            # Main author of the album
 year: 2026
-description: "A short demo album that ships with Sampler. Replace this text, the cover, and the tracks with your own release."
+description: "Midnight Drive is a short demo release that ships with Sampler, a small template for showing your own music directly on your website. Replace this text, the cover, and the three demo tracks with your own album. The layout adapts to phones, tablets, and desktops, and all text, cover art, and audio files are configured in simple YAML files."
 cover: "covers/album.svg"      # Default cover for tracks without their own cover
 accent: "#1ed760"              # Highlight colour in hex. Defaults to Spotify green.
 
-# Optional buttons next to the play button. Remove this block if you do not need it.
-links:
-  - label: "Template docs"
-    url: "https://github.com/speciely/sampler#readme"
+# Optional buttons next to the play button. Add entries to show links here.
+# links:
+#   - label: "Website"
+#     url: "https://example.com"
 
 # Order of the track list. One YAML file per track.
 tracks:
