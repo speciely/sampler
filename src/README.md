@@ -13,7 +13,12 @@ src/
 ├── .nojekyll                  # Keeps GitHub Pages from running Jekyll
 ├── assets/
 │   ├── css/style.css          # Spotify-flat theme and responsive layout
-│   ├── js/app.js              # Loads the YAML parser and YAML, renders the album, runs the player
+│   ├── js/
+│   │   ├── core.js            # Constants, icons, helper functions
+│   │   ├── config.js          # Loads js-yaml and the album YAML, validates fields
+│   │   ├── player.js          # Player markup, state, playback actions
+│   │   ├── player-events.js   # DOM, audio, keyboard, and Media Session events
+│   │   └── app.js             # Renders the album page and starts the app
 │   └── img/cover-placeholder.svg
 └── content/                   # ← Your album lives here
     ├── album.yml              # Album details and track order
@@ -161,26 +166,26 @@ No GitHub Actions workflow is needed because there is no build step. Keep `.noje
 - **Accent colour:** set `accent` in `album.yml` (no CSS edit needed).
 - **Global theme:** edit the CSS variables at the top of `assets/css/style.css` (`--bg`, `--text`, `--text-muted`, `--font-sans`, `--border`, and so on).
 - **Brand:** edit the top bar in `index.html`, the page `<title>`, and `favicon.svg`.
-- **Behaviour or markup:** edit `assets/js/app.js`. Album and track text is inserted with `textContent`; keep it that way for safety. Icons are inline Lucide SVGs in `app.js` and `index.html`.
-- **YAML parser:** `app.js` loads js-yaml 4.1.0 (MIT) from a pinned CDN script; see [YAML parser and self-hosting](#yaml-parser-and-self-hosting).
+- **Behaviour or markup:** edit the scripts in `assets/js/`: `core.js` (constants, icons, helpers), `config.js` (YAML loading and validation), `player.js` and `player-events.js` (player), `app.js` (rendering and startup). Album and track text is inserted with `textContent`; keep it that way for safety. Icons are inline Lucide SVGs in `core.js` and `index.html`.
+- **YAML parser:** `config.js` loads js-yaml 4.1.0 (MIT) from a pinned CDN script; see [YAML parser and self-hosting](#yaml-parser-and-self-hosting).
 
 If you change which YAML fields exist, update this file, `../README.md`, and `../AGENTS.md` too.
 
 ## YAML parser and self-hosting
 
-The template does not store a copy of the YAML parser. When the page opens, `assets/js/app.js` loads [js-yaml 4.1.0](https://github.com/nodeca/js-yaml) from jsDelivr. If that fails, it tries unpkg. Both requests are pinned to version 4.1.0 and verified with Subresource Integrity (SRI), so a modified file is rejected by the browser. If both CDNs are unreachable, the page shows a "Could not load the album" card with a parser message.
+The template does not store a copy of the YAML parser. When the page opens, `assets/js/config.js` loads [js-yaml 4.1.0](https://github.com/nodeca/js-yaml) from jsDelivr. If that fails, it tries unpkg. Both requests are pinned to version 4.1.0 and verified with Subresource Integrity (SRI), so a modified file is rejected by the browser. If both CDNs are unreachable, the page shows a "Could not load the album" card with a parser message.
 
 If you want **no third-party requests at runtime**, self-host the parser:
 
 1. Download `js-yaml.min.js` 4.1.0 from <https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js>.
 2. Save it as `src/assets/js/js-yaml.min.js`.
-3. Add this line to `src/index.html` before the `app.js` script tag:
+3. Add this line to `src/index.html` before the other script tags (the scripts use `defer` and run in order):
 
    ```html
    <script defer src="assets/js/js-yaml.min.js"></script>
    ```
 
-When `window.jsyaml` already exists, `app.js` skips the CDN loader automatically. If you self-host it, keep the js-yaml license notice in your repository (MIT License, Copyright (C) 2011-2015 by Vitaly Puzrin).
+When `window.jsyaml` already exists, `config.js` skips the CDN loader automatically. If you self-host it, keep the js-yaml license notice in your repository (MIT License, Copyright (C) 2011-2015 by Vitaly Puzrin).
 
 ## Problems?
 
