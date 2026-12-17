@@ -1,6 +1,6 @@
 # Sampler website (`src/`)
 
-This folder is the **web root** of your album website. GitHub Pages publishes this folder directly (classic static hosting: branch `main`, folder `/src`). There is no build step.
+This folder is the **web root** of your album website. The GitHub Actions workflow in [`../.github/workflows/pages.yml`](../.github/workflows/pages.yml) publishes this folder to GitHub Pages on every push to `main`. There is no build step.
 
 You only need to edit files in [`content/`](content/). Everything else is the template.
 
@@ -12,7 +12,9 @@ src/
 ├── favicon.svg                # Browser tab icon
 ├── .nojekyll                  # Keeps GitHub Pages from running Jekyll
 ├── assets/
-│   ├── css/style.css          # Spotify-flat theme and responsive layout
+│   ├── css/
+│   │   ├── style.css          # Spotify-flat theme and responsive layout
+│   │   └── components.css     # Fullscreen player and expandable description
 │   ├── js/
 │   │   ├── core.js            # Constants, icons, helper functions
 │   │   ├── config.js          # Loads js-yaml and the album YAML, validates fields
@@ -35,7 +37,7 @@ All paths inside YAML files are relative to `content/`. For example, `covers/alb
 2. **Covers:** put your images into `content/covers/` (album cover and, if you want, one cover per track).
 3. **Audio:** put your audio files into `content/audio/`.
 4. **Tracks:** create one YAML file per song in `content/tracks/` and list these files under `tracks` in `album.yml`. The order in that list is the order on the page.
-5. **Commit and push** to `main`. GitHub Pages republishes the page automatically.
+5. **Commit and push** to `main`. The GitHub Actions workflow publishes the page automatically.
 
 The files in `content/` currently contain a demo album called *Midnight Drive* with three tracks. Delete or replace them when you add your own release.
 
@@ -66,7 +68,7 @@ tracks:                        # Required, top to bottom
 | `title` | yes | Shows as the big album heading and in the browser tab. |
 | `artist` | yes | Main author. Used for every track that has no `artist` of its own. |
 | `year` | no | Number such as `2026`. Shows in the artist line. |
-| `description` | no | Plain text. Line breaks become spaces. |
+| `description` | no | Plain text. Line breaks become spaces. Text longer than three lines is clamped with a **More…** button that expands it. |
 | `cover` | no | Image file path or `https://` URL. If it is missing or fails to load, a neutral placeholder appears. |
 | `accent` | no | Hex colour such as `#1ed760`, `#f59e0b`, or `#ff4d6d`. Default: Spotify green. |
 | `links` | no | List of `label` + `url` buttons. URLs must start with `http://`, `https://`, or `mailto:`. Remove the block if unused. |
@@ -81,7 +83,7 @@ title: "My Song"                   # Required, display title
 artist: "Your Name"                # Optional, defaults to album artist
 audio: "audio/my-song.mp3"         # Required, audio file path or https:// URL
 cover: "covers/my-song.jpg"        # Optional, defaults to the album cover
-duration: "3:42"                   # Optional, "m:ss", "h:mm:ss", or seconds
+duration: "3:42"                   # Optional override, "m:ss", "h:mm:ss", or seconds
 ```
 
 | Field | Required | Notes |
@@ -90,7 +92,7 @@ duration: "3:42"                   # Optional, "m:ss", "h:mm:ss", or seconds
 | `artist` | no | Defaults to the album `artist`. Use it for features or different spellings. |
 | `audio` | yes | Path relative to `content/`, or a full `https://` URL. |
 | `cover` | no | Track cover in the player bar. Defaults to the album `cover`. |
-| `duration` | no | Shown in the track list until the browser reads the real duration. If omitted, the duration appears after the track has loaded once. |
+| `duration` | no | Optional override. The page reads the real duration from the audio file automatically and shows it in the track list and in the album header total. |
 
 ## Add, reorder, or remove songs
 
@@ -127,8 +129,10 @@ duration: "3:42"                   # Optional, "m:ss", "h:mm:ss", or seconds
 
 - Loads the YAML parser from a pinned CDN script with SRI (skipped when `window.jsyaml` already exists).
 - Loads `content/album.yml`, then all track files listed in `tracks`, and validates the fields.
-- Renders the album header, track list, and a sticky player bar.
+- Reads the duration of every track from its audio file automatically and fills the track list and the total time in the album header.
+- Renders the album header, track list, and a sticky player bar. Long album descriptions are clamped to three lines and can be expanded with **More…**.
 - Plays the first track when you click the big play button. Clicking a row plays that track. Next/previous wrap around; the previous button restarts the current track after 3 seconds. Playback stops after the last track.
+- Opens a fullscreen **Now playing** view with a large cover, seek bar, and controls when you click or tap the track info in the player bar. Close it with the down chevron or Escape; both players stay in sync.
 - Supports the space bar to play/pause when focus is not in a control, a seek bar, and desktop volume/mute controls. On phones, the player shows the track info, previous/play/next, and the seek bar; volume is controlled by the device.
 - Uses the Media Session API where available, so lock-screen and headphone controls show the current track.
 - Shows a neutral placeholder when a cover is missing or broken, and a clear error card when a YAML file is missing or invalid.
@@ -152,12 +156,16 @@ npx serve src
 
 ## Deploy with GitHub Pages
 
-1. Repository **Settings → Pages → Build and deployment**.
-2. **Source:** `Deploy from a branch`.
-3. **Branch:** `main`, **folder:** `/src`, then **Save**.
-4. Push to `main` and wait for the Pages deployment to finish. The site appears at `https://<user>.github.io/<repo>/`.
+The workflow [`../.github/workflows/pages.yml`](../.github/workflows/pages.yml) deploys the site with GitHub Actions on every push to `main`. It uploads this `src/` folder as the Pages artifact; there is no build step.
 
-No GitHub Actions workflow is needed because there is no build step. Keep `.nojekyll` inside `src/` so files and folders are served unchanged.
+1. Repository **Settings → Pages → Build and deployment**.
+2. **Source:** `GitHub Actions`.
+3. Push to `main`, or start the workflow manually: **Actions → Deploy to GitHub Pages → Run workflow**.
+4. Wait for the workflow to finish. The site appears at `https://<user>.github.io/<repo>/`.
+
+Keep `.nojekyll` inside `src/` so files and folders are served unchanged.
+
+Classic static hosting also still works: choose **Source:** `Deploy from a branch`, **Branch:** `main`, **folder:** `/src`.
 
 > The `main` branch is protected in the Speciely repository. Contributors open a branch and a pull request; see [`../CONTRIBUTING.md`](../CONTRIBUTING.md). Users who created their own repository from the template can commit to their own `main`.
 
@@ -165,6 +173,7 @@ No GitHub Actions workflow is needed because there is no build step. Keep `.noje
 
 - **Accent colour:** set `accent` in `album.yml` (no CSS edit needed).
 - **Global theme:** edit the CSS variables at the top of `assets/css/style.css` (`--bg`, `--text`, `--text-muted`, `--font-sans`, `--border`, and so on).
+- **Fullscreen player and description toggle:** edit `assets/css/components.css`. It uses the same theme variables and accent colour.
 - **Brand:** edit the top bar in `index.html`, the page `<title>`, and `favicon.svg`.
 - **Behaviour or markup:** edit the scripts in `assets/js/`: `core.js` (constants, icons, helpers), `config.js` (YAML loading and validation), `player.js` and `player-events.js` (player), `app.js` (rendering and startup). Album and track text is inserted with `textContent`; keep it that way for safety. Icons are inline Lucide SVGs in `core.js` and `index.html`.
 - **YAML parser:** `config.js` loads js-yaml 4.1.0 (MIT) from a pinned CDN script; see [YAML parser and self-hosting](#yaml-parser-and-self-hosting).
@@ -193,7 +202,7 @@ When `window.jsyaml` already exists, `config.js` skips the CDN loader automatica
 - **Parser did not load:** the page could not reach the CDN for js-yaml. Check your internet connection or content blocker and reload, or [self-host the parser](#yaml-parser-and-self-hosting).
 - **A track does not play:** confirm the `audio` path matches the file in `content/audio/` exactly and that the format is supported by your browser.
 - **Cover does not show:** confirm the `cover` path matches the file in `content/covers/` exactly. Until then, the placeholder is shown.
-- **404 on GitHub Pages:** check that Pages uses branch `main` and folder `/src`, and that the URL includes the repository name.
-- **Changes do not show up:** wait for the Pages deployment to finish, then reload with a hard refresh.
+- **404 on GitHub Pages:** check that **Settings → Pages** uses **Source:** `GitHub Actions` (or branch `main` and folder `/src` for classic hosting), that the **Deploy to GitHub Pages** workflow run succeeded, and that the URL includes the repository name.
+- **Changes do not show up:** wait for the **Deploy to GitHub Pages** workflow run to finish, then reload with a hard refresh.
 
 More help is in [`../SUPPORT.md`](../SUPPORT.md).

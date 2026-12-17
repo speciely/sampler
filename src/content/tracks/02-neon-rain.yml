@@ -3,4 +3,4 @@ title: "Neon Rain"
 # artist: "Your Name"                  # Optional. Defaults to the album artist.
 audio: "audio/neon-rain.mp3"
 # cover: "covers/neon-rain.jpg"        # Optional. Defaults to the album cover.
-duration: "0:06"
+# duration: "0:06"                     # Optional override. Durations load automatically.

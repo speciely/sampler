@@ -71,14 +71,15 @@ tracks:
 
 ### The page is blank or returns 404 on GitHub Pages
 
-- In **Settings → Pages → Build and deployment**, the source must be **Deploy from a branch**, branch **`main`**, folder **`/src`**.
+- In **Settings → Pages → Build and deployment**, the source must be **GitHub Actions**. The included workflow `.github/workflows/pages.yml` publishes `src/` on every push to `main`.
+- Open the **Actions** tab and check the latest **Deploy to GitHub Pages** run. Open its logs if it failed.
 - The folder `/src` must contain `index.html`, `assets/`, and `content/`. Keep the `.nojekyll` file inside `src/`.
 - The URL includes the repository name: `https://<user>.github.io/<repo>/`. If you renamed the repository, use the new name.
-- Check the **Actions** or **Pages** status in the repository to see whether the deployment succeeded.
+- Prefer classic hosting? Choose **Source: Deploy from a branch**, branch **`main`**, folder **`/src`** instead.
 
 ### Changes do not show up after I push
 
-- Wait for the Pages deployment to finish. A new commit usually takes under a minute.
+- Wait for the **Deploy to GitHub Pages** workflow run in the **Actions** tab to finish. A new run usually takes under a minute.
 - Reload with a hard refresh (Ctrl+F5 or Cmd+Shift+R) to bypass the browser cache.
 - YAML and audio files are requested with a revalidation cache policy, but GitHub Pages' content delivery network can still take a few minutes for some files.
 - Confirm you edited files in `src/` on the branch that Pages publishes (`main`).
@@ -90,6 +91,14 @@ That is intentional. On narrow screens the player shows previous, play/pause, ne
 ### The previous button restarts the song instead of going back
 
 If a track has been playing for more than 3 seconds, previous restarts it. Press previous again (or within the first 3 seconds) to jump to the previous track.
+
+### The album description is cut off with "More…"
+
+When `description` in `album.yml` is longer than three lines, the page shows the first three lines and a **More…** button. Visitors can click it to read the full text. Shorten the description if you do not want the button.
+
+### Where does the track duration come from?
+
+The page reads each track's duration from the audio file automatically and shows it in the track list and in the album header total. The optional `duration` field in a track YAML file is only an override for the time before the metadata has loaded.
 
 ### Can I show more than one album on one page?
 

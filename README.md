@@ -20,11 +20,14 @@ The template uses a clear, focused, Spotify-flat interface. It is built mobile-f
 - Mobile-first, responsive layout with accessible labels, keyboard support, and reduced-motion support
 - Spotify-flat dark theme with one configurable accent colour
 - [Lucide](https://lucide.dev/) icons, inlined as SVG (no icon font, no CDN)
+- Fullscreen **Now playing** view with a large cover, opened from the bottom player bar (great on phones)
+- Track durations and total running time are read from the audio files automatically
+- Expandable album description: text longer than three lines is clamped with a **More…** button
 - Media Session metadata for lock-screen and media-key controls
 - Friendly error messages for missing or invalid config files
 - No framework, no build step, no npm install: plain HTML, CSS, and JavaScript
 - YAML parsing with js-yaml 4.1.0, loaded from a pinned CDN script with Subresource Integrity (SRI) and an automatic fallback CDN
-- Works with classic GitHub Pages hosting from the `/src/` folder
+- GitHub Actions workflow included: publishes `src/` to GitHub Pages on every push to `main`
 
 ## Quick start
 
@@ -32,8 +35,8 @@ The template uses a clear, focused, Spotify-flat interface. It is built mobile-f
 2. Replace the album details in [`src/content/album.yml`](src/content/album.yml).
 3. Put your audio files in `src/content/audio/` and your cover art in `src/content/covers/`.
 4. Add one YAML file per track in `src/content/tracks/` and list the files in the `tracks` list of `album.yml`.
-5. Enable GitHub Pages: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, folder `/src`**.
-6. Commit your changes to `main`. Wait for the Pages deployment, then open `https://<your-user>.github.io/<your-repo>/`.
+5. Enable GitHub Pages: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+6. Commit or push your changes to `main`. The workflow `.github/workflows/pages.yml` publishes `src/`, then open `https://<your-user>.github.io/<your-repo>/`.
 
 The demo album under `src/content/` is a complete working example. Replace it with your own release.
 
@@ -46,7 +49,9 @@ The demo album under `src/content/` is a complete working example. Replace it wi
 │   ├── .nojekyll                 # Tells GitHub Pages to skip Jekyll
 │   ├── favicon.svg               # Browser tab icon
 │   ├── assets/
-│   │   ├── css/style.css         # Theme tokens, layout, responsive rules
+│   │   ├── css/
+│   │   │   ├── style.css         # Theme tokens, layout, responsive rules
+│   │   │   └── components.css    # Fullscreen player and expandable description
 │   │   ├── js/
 │   │   │   ├── core.js           # Constants, icons, helpers
 │   │   │   ├── config.js         # YAML parser loader, YAML loading, validation
@@ -60,7 +65,9 @@ The demo album under `src/content/` is a complete working example. Replace it wi
 │   │   ├── audio/                # Audio files
 │   │   └── covers/               # Cover art
 │   └── README.md                 # Detailed guide for src/content
-├── .github/PULL_REQUEST_TEMPLATE.md
+├── .github/
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── workflows/pages.yml       # GitHub Actions workflow: publishes src/ to GitHub Pages
 ├── AGENTS.md                     # Guide for AI coding agents
 ├── CONTRIBUTING.md
 ├── SECURITY.md
@@ -81,7 +88,7 @@ Everything is configured in `src/content/album.yml`. All asset paths are relativ
 | `title` | yes | Album title. |
 | `artist` | yes | Main author of the album. Also the default artist for tracks. |
 | `year` | no | Release year, for example `2026`. |
-| `description` | no | Short text below the artist line. |
+| `description` | no | Short text below the artist line. Text longer than three lines is clamped with a **More…** button. |
 | `cover` | no | Album cover, for example `covers/album.jpg`. A placeholder is shown when missing. |
 | `accent` | no | Highlight colour as a hex value, for example `#1ed760`. Defaults to Spotify green. |
 | `links` | no | Optional buttons next to the play button. Each entry needs a `label` and a `url` starting with `http://`, `https://`, or `mailto:`. |
@@ -95,7 +102,7 @@ title: "My Song"
 artist: "Your Name"                 # Optional. Defaults to the album artist.
 audio: "audio/my-song.mp3"          # MP3, OGG, WAV, M4A, or AAC
 cover: "covers/my-song.jpg"         # Optional. Defaults to the album cover.
-duration: "3:42"                    # Optional. Shown until the audio loads.
+duration: "3:42"                    # Optional override. Durations load automatically.
 ```
 
 Then add the file to `album.yml` in the order you want:
@@ -135,18 +142,21 @@ npx serve src
 - **Accent colour:** set `accent` in `src/content/album.yml`. It changes the hero gradient, play buttons, active track, and slider hover.
 - **Theme tokens:** edit the CSS variables at the top of `src/assets/css/style.css` (`--bg`, `--text`, `--text-muted`, `--font-sans`, and others).
 - **Brand name:** change the top bar text and favicon in `src/index.html`.
-- **Layout:** all layout rules are mobile-first; larger screens are handled with `@media (min-width: ...)` blocks at the end of `style.css`.
+- **Layout:** all layout rules are mobile-first; larger screens are handled with `@media (min-width: ...)` blocks in `style.css`.
+- **Fullscreen player and description toggle:** edit `src/assets/css/components.css`. Both use the same CSS variables and accent colour as the rest of the page.
 
 ## Deploy on GitHub Pages
 
-Sampler needs no build step, so classic static hosting from the repository is enough. No GitHub Actions workflow is required.
+The repository includes a GitHub Actions workflow at `.github/workflows/pages.yml`. It publishes the `src/` folder to GitHub Pages on every push to `main` and can also be started by hand. Sampler needs no build step; the workflow only uploads the static files.
 
 1. Open the repository on GitHub and go to **Settings → Pages**.
-2. Under **Build and deployment**, choose **Source: Deploy from a branch**.
-3. Select branch `main` and folder `/src`, then save.
-4. Push changes to `main`. GitHub Pages publishes `src/` at `https://<your-user>.github.io/<your-repo>/`.
+2. Under **Build and deployment**, choose **Source: GitHub Actions**.
+3. Push changes to `main`, or start the workflow manually: **Actions → Deploy to GitHub Pages → Run workflow**.
+4. Wait for the workflow to finish. GitHub Pages publishes the site at `https://<your-user>.github.io/<your-repo>/`.
 
-Keep the empty `.nojekyll` file inside `src/` so GitHub Pages serves all files as they are.
+`src/` is the web root: the workflow uploads exactly this folder as the Pages artifact. Keep the empty `.nojekyll` file inside `src/` so GitHub Pages serves all files as they are.
+
+If you prefer classic static hosting, choose **Source: Deploy from a branch**, branch `main`, folder `/src` instead. The page works the same way without a build step.
 
 ## Technologies
 
@@ -154,7 +164,7 @@ Keep the empty `.nojekyll` file inside `src/` so GitHub Pages serves all files a
 - Vanilla JavaScript (ES2020), no framework and no bundler
 - [js-yaml 4.1.0](https://github.com/nodeca/js-yaml) (MIT), loaded at runtime from jsDelivr with unpkg as fallback, pinned by version and verified with a SHA-384 integrity hash
 - [Lucide](https://lucide.dev/) icons (ISC), inlined as SVG
-- GitHub Pages for hosting
+- GitHub Actions and GitHub Pages for deployment
 
 ## Browser support
 

@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Actions workflow `.github/workflows/pages.yml` that publishes `src/` to GitHub Pages on every push to `main` and can be started manually.
+- Fullscreen **Now playing** view with a large cover and synced controls, opened from the track info in the bottom player bar.
+- Automatic track durations read from audio metadata, including the total running time in the album header.
+- Expandable album description: text longer than three lines is clamped and can be opened with a **More…** button.
+
+### Changed
+
+- The demo album description is longer so the **More…** button is visible, and the demo track YAML files no longer set `duration`.
+- Documentation now describes deployment through GitHub Actions.
+
+### Removed
+
+- "Template docs" link button from the demo album configuration.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
