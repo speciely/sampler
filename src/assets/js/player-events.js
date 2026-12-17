@@ -1,5 +1,5 @@
 /*
- * Speciely Sampler — wires DOM events, audio events, the keyboard shortcut,
+ * Speciely Sampler — wires DOM events, audio events, keyboard shortcuts,
  * Media Session handlers, and layout observation to a player API object.
  */
 (() => {
@@ -23,26 +23,40 @@
     els.btnToggle.addEventListener('click', player.togglePlay);
     els.btnPrev.addEventListener('click', player.prevTrack);
     els.btnNext.addEventListener('click', player.nextTrack);
+    els.fsToggle.addEventListener('click', player.togglePlay);
+    els.fsPrev.addEventListener('click', player.prevTrack);
+    els.fsNext.addEventListener('click', player.nextTrack);
+    els.btnExpand.addEventListener('click', player.openFullscreen);
+    els.fsClose.addEventListener('click', player.closeFullscreen);
     trackButtons.forEach((button, index) => {
       button.addEventListener('click', () => player.selectTrack(index));
     });
 
-    els.seek.addEventListener('input', () => {
-      state.isSeeking = true;
-      player.paintRange(els.seek);
-      const duration = player.playerDuration();
-      els.timeCurrent.textContent = S.formatTime((Number(els.seek.value) / 1000) * duration);
-    });
-    els.seek.addEventListener('change', () => {
-      const duration = player.playerDuration();
-      if (duration) audio.currentTime = (Number(els.seek.value) / 1000) * duration;
-      state.isSeeking = false;
-      player.paintRange(els.seek);
-    });
-    els.seek.addEventListener('pointercancel', () => {
-      state.isSeeking = false;
-      player.paintTimeline();
-    });
+    function bindSeek(input) {
+      input.addEventListener('input', () => {
+        state.isSeeking = true;
+        const other = input === els.seek ? els.fsSeek : els.seek;
+        other.value = input.value;
+        player.paintRange(input);
+        player.paintRange(other);
+        const duration = player.playerDuration();
+        const label = S.formatTime((Number(input.value) / 1000) * duration);
+        els.timeCurrent.textContent = label;
+        els.fsTimeCurrent.textContent = label;
+      });
+      input.addEventListener('change', () => {
+        const duration = player.playerDuration();
+        if (duration) audio.currentTime = (Number(input.value) / 1000) * duration;
+        state.isSeeking = false;
+        player.paintTimeline();
+      });
+      input.addEventListener('pointercancel', () => {
+        state.isSeeking = false;
+        player.paintTimeline();
+      });
+    }
+    bindSeek(els.seek);
+    bindSeek(els.fsSeek);
 
     els.volume.addEventListener('input', () => player.applyVolume(Number(els.volume.value)));
     els.btnMute.addEventListener('click', () => {
@@ -67,11 +81,10 @@
       const duration = player.playerDuration();
       if (!duration) return;
       els.seek.disabled = false;
+      els.fsSeek.disabled = false;
       els.timeTotal.textContent = S.formatTime(duration);
-      if (tracks[state.currentIndex].duration === null) {
-        const durationCell = trackButtons[state.currentIndex].querySelector('.track-duration');
-        if (durationCell) durationCell.textContent = S.formatTime(duration);
-      }
+      els.fsTimeTotal.textContent = S.formatTime(duration);
+      player.setTrackDuration(state.currentIndex, duration);
       player.paintTimeline();
     });
     audio.addEventListener('timeupdate', () => {
@@ -85,9 +98,12 @@
       audio.pause();
       state.isPlaying = false;
       audio.currentTime = 0;
-      els.seek.value = '0';
-      player.paintRange(els.seek);
+      [els.seek, els.fsSeek].forEach((input) => {
+        input.value = '0';
+        player.paintRange(input);
+      });
       els.timeCurrent.textContent = '0:00';
+      els.fsTimeCurrent.textContent = '0:00';
       player.syncPlayState();
     });
     audio.addEventListener('error', () => {
@@ -97,6 +113,10 @@
     });
 
     document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && state.isFullscreenOpen) {
+        player.closeFullscreen();
+        return;
+      }
       if (event.code !== 'Space' && event.key !== ' ') return;
       const target = event.target;
       if (target instanceof Element && target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return;
@@ -128,6 +148,7 @@
 
     player.paintRange(els.volume);
     player.paintRange(els.seek);
+    player.paintRange(els.fsSeek);
     player.syncMuteButton();
     player.loadTrack(0, false);
   };
