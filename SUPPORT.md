@@ -94,7 +94,7 @@ If a track has been playing for more than 3 seconds, previous restarts it. Press
 
 ### How do I change the page language?
 
-Set `language` in `album.yml` to `"en"` or `"de"`. Buttons, labels, messages, the total time format, and the page language (`<html lang>`) switch automatically. Other codes fall back to English. To add another language, copy the `de` block in `src/assets/js/i18n.js` and translate the values.
+Set `language` in `album.yml`, for example `"en"` or `"de"`. Sampler loads the matching JSON file from `src/assets/i18n/` (for example `de.json`). Buttons, labels, messages, the total time format, and the page language (`<html lang>`) switch automatically. If the file is missing, the page falls back to English. To add another language, copy `src/assets/i18n/en.json`, rename it to the language code (for example `fr.json`), translate the values, and set `language: "fr"` in `album.yml`.
 
 ### How do shuffle and repeat work?
 
@@ -105,6 +105,10 @@ Set `language` in `album.yml` to `"en"` or `"de"`. Buttons, labels, messages, th
 ### The share button copies the link instead of opening a share menu
 
 On phones that support the Web Share API, **Share** opens the system share sheet. On browsers without it, the page copies the link to the clipboard and shows a short message. If copying fails, check the clipboard permission for the site. The fullscreen player has a share button too.
+
+### Why do Play next, Add to queue, and other track options only show a notice?
+
+That is intentional. The `•••` menu behind each track duration is a preview of Speciely options. Sampler is only a static album template, so **Play next**, **Add to queue**, **Add to playlist**, and **Show credits** do not change playback or build a queue here. Each entry opens a popup that explains these functions only exist in the real Speciely.
 
 ### Swipe gestures
 

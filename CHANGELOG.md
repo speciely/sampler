@@ -8,10 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- GitHub Actions workflow `.github/workflows/pages.yml` that publishes `src/` to GitHub Pages on every push to `main` and can be started manually.
-- Fullscreen **Now playing** view with a large cover and synced controls, opened from the track info in the bottom player bar.
-- Automatic track durations read from audio metadata, including the total running time in the album header.
-- Expandable album description: text longer than three lines is clamped and can be opened with a **More…** button.
+- Track `•••` options menu behind the duration in the track list with **Play next**, **Add to queue**, **Add to playlist**, and **Show credits**. Every entry opens a notice that this feature is not available in Sampler and only works in the real Speciely.
+
+### Changed
+
+- Page translations now live in JSON files (`src/assets/i18n/en.json` and `src/assets/i18n/de.json`) instead of `i18n.js`. A language file is loaded by its language code, and missing files or keys fall back to English.
+- Changelog version headings now match the GitHub release names (`1.0.0`, `1.0.1`, `1.0.2`).
+
+## [1.0.2] - 2026-12-18
+
+### Added
+
 - Shuffle and repeat modes (off, all tracks, current track). Shuffle plays every track once in random order; repeat one replays the current track and repeat all wraps from the last track to the first.
 - Share button in the album header and fullscreen player. Uses the Web Share API when available and copies the link otherwise.
 - Touch gestures: swipe up on the player bar to open fullscreen, swipe down to close it, swipe left or right to change tracks.
@@ -23,15 +30,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- The demo album description is longer so the **More…** button is visible, and the demo track YAML files no longer set `duration`.
 - Player code is split into `player.js` (markup, playback, fullscreen) and `player-extras.js` (shuffle, repeat, sharing, duration probing); translations live in `i18n.js`.
-- Documentation now describes deployment through GitHub Actions, the new player modes, gestures, share button, languages, and app manifest.
+- Documentation now describes the new player modes, gestures, share button, languages, and app manifest.
+
+## [1.0.1] - 2026-12-17
+
+### Added
+
+- GitHub Actions workflow `.github/workflows/pages.yml` that publishes `src/` to GitHub Pages on every push to `main` and can be started manually.
+- Fullscreen **Now playing** view with a large cover and synced controls, opened from the track info in the bottom player bar.
+- Automatic track durations read from audio metadata, including the total running time in the album header.
+- Expandable album description: text longer than three lines is clamped and can be opened with a **More…** button.
+
+### Changed
+
+- The demo album description is longer so the **More…** button is visible, and the demo track YAML files no longer set `duration`.
+- Documentation now describes deployment through GitHub Actions.
 
 ### Removed
 
 - "Template docs" link button from the demo album configuration.
 
-## [0.1.0] - 2026-12-17
+## [1.0.0] - 2026-12-17
 
 ### Added
 
