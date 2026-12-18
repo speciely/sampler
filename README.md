@@ -14,12 +14,13 @@ The template uses a clear, focused, Spotify-flat interface. It is built mobile-f
 
 - Album header with cover, title, main artist, release year, and description
 - Track list with per-track display title, artist, cover, and duration
-- Track **•••** menu with sample options (Play next, Add to queue, Add to playlist, Show credits) that show a notice: these functions only exist in the real Speciely
+- Track **•••** menu with Spotify-style options (Play next, Add to queue, Add to playlist, Save to your library, Go to artist, Go to album, Share, Show credits) that show a notice: these functions only exist in the real Speciely
 - Sticky player bar with play/pause, previous/next, seek, volume, and mute
 - One YAML file for the album and one YAML file per track under `src/content/`
 - Audio files and cover images live in separate folders (`audio/`, `covers/`)
 - Mobile-first, responsive layout with accessible labels, keyboard support, and reduced-motion support
 - Spotify-flat dark theme with one configurable accent colour
+- Custom Speciely logo (rounded square with an **S** and a spark) in the top bar, browser tab, and home screen icons
 - [Lucide](https://lucide.dev/) icons, inlined as SVG (no icon font, no CDN)
 - Fullscreen **Now playing** view with a large cover, opened from the bottom player bar (great on phones)
 - Track durations and total running time are read from the audio files automatically
