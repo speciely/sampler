@@ -144,11 +144,11 @@ duration: "3:42"                   # Optional override, "m:ss", "h:mm:ss", or se
 - Plays the first track when you click the big play button. Clicking a row plays that track. Next/previous wrap around; the previous button restarts the current track after 3 seconds. Playback stops after the last track.
 - Opens a fullscreen **Now playing** view with a large cover, seek bar, and controls when you click or tap the track info in the player bar. Close it with the down chevron or Escape; both players stay in sync.
 - Plays tracks in order, in shuffle mode (each track once in random order), or with repeat off, all tracks, or current track. Shuffle and repeat buttons are in the fullscreen player and, from 600 px wide, in the bottom bar.
-- Adds a `•••` button behind each track duration. Its entries (**Play next**, **Add to queue**, **Add to playlist**, **Show credits**) do not change playback; each opens a notice that these functions only exist in the real Speciely, not in Sampler.
+- Adds a `•••` button behind each track duration. Its entries (**Play next**, **Add to queue**, **Add to playlist**, **Save to your library**, **Go to artist**, **Go to album**, **Share**, **Show credits**) do not change playback; each opens a notice that these options only exist in the real Speciely, not in Sampler.
 - Shares the page with the **Share** button in the album header or fullscreen player. Phones open the system share sheet; other browsers copy the link.
 - Supports touch gestures: swipe up on the player bar to open the fullscreen player, swipe down to close it, and swipe left or right on the artwork or player bar to change tracks.
 - Shows labels and messages in the language set in `album.yml`. Each language is a JSON file in `assets/i18n/` (English and German are included); missing files or keys fall back to English.
-- Includes a web app manifest (`manifest.webmanifest`), so visitors can add the page to their home screen with its name and green note icon.
+- Includes a web app manifest (`manifest.webmanifest`), so visitors can add the page to their home screen with its name and the Speciely logo (a rounded square with an **S** and a spark).
 - Traps keyboard focus inside the fullscreen dialog, marks the page behind it as inactive for screen readers, announces track and mode changes, and picks readable accent colours for any `accent` value.
 - Supports the space bar to play/pause when focus is not in a control, a seek bar, and desktop volume/mute controls. On phones, the player shows the track info, previous/play/next, and the seek bar; volume is controlled by the device.
 - Uses the Media Session API where available, so lock-screen and headphone controls show the current track.
@@ -193,7 +193,7 @@ Classic static hosting also still works: choose **Source:** `Deploy from a branc
 - **Fullscreen player and description toggle:** edit `assets/css/components.css`. It uses the same theme variables and accent colour.
 - **Animations, modes, share button, and track menu:** edit `assets/css/enhancements.css`.
 - **Page texts:** edit the JSON files in `assets/i18n/` (for example `en.json` and `de.json`), then set `language` in `content/album.yml`. To add a language, copy `en.json`, rename it to the language code (for example `fr.json`), and translate the values. Static text in `index.html` uses `data-i18n` attributes.
-- **Brand and app icon:** edit the top bar in `index.html`, the page `<title>`, and `favicon.svg`. Edit `manifest.webmanifest` and the icons in `assets/img/` for the home screen name and icon.
+- **Brand and app icon:** edit the top bar in `index.html` (the inline SVG inside `.brand-mark`), the page `<title>`, and `favicon.svg`. Edit `manifest.webmanifest` and the icons in `assets/img/` for the home screen name and icon. Keep the mark in all four places in sync.
 - **Behaviour or markup:** edit the scripts in `assets/js/`: `core.js` (constants, icons, helpers, colour contrast), `i18n.js` (loads the language JSON files), `config.js` (YAML loading and validation), `player.js` (player markup and playback), `player-extras.js` (shuffle, repeat, sharing, durations), `player-events.js` (events and gestures), `track-menu.js` (track ••• menu and notice), `app.js` (rendering and startup). Album and track text is inserted with `textContent`; keep it that way for safety. Icons are inline Lucide SVGs in `core.js` and `index.html`.
 - **YAML parser:** `config.js` loads js-yaml 4.1.0 (MIT) from a pinned CDN script; see [YAML parser and self-hosting](#yaml-parser-and-self-hosting).
 
@@ -223,7 +223,7 @@ When `window.jsyaml` already exists, `config.js` skips the CDN loader automatica
 - **Cover does not show:** confirm the `cover` path matches the file in `content/covers/` exactly. Until then, the placeholder is shown.
 - **404 on GitHub Pages:** check that **Settings → Pages** uses **Source:** `GitHub Actions` (or branch `main` and folder `/src` for classic hosting), that the **Deploy to GitHub Pages** workflow run succeeded, and that the URL includes the repository name.
 - **Some texts are still English:** set `language: "de"` (or `"en"`) in `content/album.yml`. Sampler loads `assets/i18n/<code>.json`; missing files and missing keys fall back to English. To add a language, copy `assets/i18n/en.json` to `<code>.json` and translate the values.
-- **Play next, Add to queue, and other track options only show a notice:** that is intentional. The track `•••` menu is a preview of Speciely features. Sampler does not queue tracks or show credits, so every entry opens a notice that these functions exist only in the real Speciely.
+- **Play next, Add to queue, and other track options only show a notice:** that is intentional. The track `•••` menu is a preview of Speciely features. Sampler does not queue tracks, save songs, open artist or album pages, share single tracks, or show credits, so every entry opens a notice that these options only exist in the real Speciely.
 - **The share button copies the link instead of opening a menu:** browsers without the Web Share API copy the link to the clipboard and show a short message. Sharing needs `https://` and a supported browser (most phones).
 - **Changes do not show up:** wait for the **Deploy to GitHub Pages** workflow run to finish, then reload with a hard refresh.
 

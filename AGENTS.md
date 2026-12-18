@@ -26,7 +26,7 @@ Live demo: <https://speciely.github.io/sampler/>
 | `src/manifest.webmanifest` | Web app manifest (name, colours, icons for home screen install) |
 | `src/assets/css/style.css` | Design tokens, mobile-first layout, player bar, states, media queries |
 | `src/assets/css/components.css` | Fullscreen **Now playing** view and expandable album description |
-| `src/assets/css/enhancements.css` | Animations, shuffle/repeat buttons, share button, swipe areas, track menu, notice popup, readable accent overrides, reduced motion |
+| `src/assets/css/enhancements.css` | Animations, shuffle/repeat buttons, share button, swipe areas, logo tile, track menu, notice popup, readable accent overrides, reduced motion |
 | `src/assets/js/core.js` | Constants, DOM references, Lucide icons, formatting, path, colour-contrast and share helpers, CDN source list |
 | `src/assets/js/i18n.js` | Loads language tables from `assets/i18n/<code>.json`, `S.t()`, async `S.setLanguage()` |
 | `src/assets/i18n/*.json` | Page language tables (`en.json`, `de.json`); `en.json` is the fallback |
@@ -34,9 +34,9 @@ Live demo: <https://speciely.github.io/sampler/>
 | `src/assets/js/player.js` | Player bar and fullscreen markup, state, playback actions, fullscreen open/close with inert background, Media Session metadata |
 | `src/assets/js/player-extras.js` | `S.extendPlayer()`: shuffle and repeat modes, share action, automatic duration probing |
 | `src/assets/js/player-events.js` | DOM, audio, swipe gestures, focus trap and keyboard shortcuts, Media Session events; layout observer; initial load |
-| `src/assets/js/track-menu.js` | `S.initTrackMenu()`: track `•••` menu, keyboard navigation, and the "only in Speciely" notice popup |
+| `src/assets/js/track-menu.js` | `S.initTrackMenu()`: track `•••` menu with grouped actions, keyboard navigation, and the "only in Speciely" notice popup |
 | `src/assets/js/app.js` | Error view, album rendering, expandable description, language and accent-contrast setup, startup |
-| `src/favicon.svg`, `src/assets/img/cover-placeholder.svg`, `src/assets/img/icon-*.png` | Static SVGs and app icons |
+| `src/favicon.svg`, `src/assets/img/cover-placeholder.svg`, `src/assets/img/icon-*.png` | Static SVGs and app icons (Speciely logo) |
 | `src/content/album.yml` | Album config and ordered track file list |
 | `src/content/tracks/*.yml` | One config per track |
 | `src/content/audio/` | Demo audio files (MP3) |
@@ -82,11 +82,11 @@ If you add, rename, or remove a config field, update `config.js`, `README.md`, `
 - **Safety:** never insert YAML values with `innerHTML`. Build nodes and use `textContent`. Static markup/icon strings may use `innerHTML`. Validate URLs and the accent colour as `config.js` already does.
 - **DOM hooks:** keep IDs and class names in sync between the JS files, `index.html`, and `style.css`.
 - **CSS:** mobile-first. Add base rules first and desktop adjustments in the existing `@media (min-width: 760px)`, `(min-width: 860px)`, and `(min-width: 1000px)` blocks. Use the tokens in `:root`. Keep visible `:focus-visible` styles and `prefers-reduced-motion` handling.
-- **Icons:** use Lucide icon shapes as inline SVG (24×24, `currentColor`). Do not add an icon font or icon CDN.
+- **Icons:** use Lucide icon shapes as inline SVG (24×24, `currentColor`). Do not add an icon font or icon CDN. The Speciely logo is a rounded-square tile with a bold **S** and a spark (not a music note or a circle). Keep the top-bar mark in `index.html`, `src/favicon.svg`, and `src/assets/img/icon-*.png` in sync; the logo tile styling lives in `enhancements.css`.
 - **Accessibility:** every icon-only button needs an `aria-label` that is updated when its state changes (play, mute, shuffle, repeat); track rows are `<button>` elements with labels updated in `syncTrackList()`; keep the toast live region, the `#sr-announcer` live region, and the error `role="alert"`. The fullscreen player is a modal dialog: keep the Tab focus trap, Escape close, `inert` on page chrome, focus restore to the opener, and `aria-labelledby` in sync. `contrastInk()` and `readableAccent()` in `core.js` set `--accent-ink` and `--accent-text`; use those tokens for accent backgrounds and accent text.
 - **Motion:** animations and transitions live in `enhancements.css`. Every new animation must be disabled or shortened under `prefers-reduced-motion: reduce`. Fullscreen close waits 280 ms for the fade; skip that wait when reduced motion is on.
 - **Player state:** the `<audio>` element is the source of truth. UI updates happen on `play`, `pause`, `loadedmetadata`, `timeupdate`, `ended`, and `error` events in `player-events.js`. Set `state.isPlaying` from those events, not only from click handlers. The bottom bar and the fullscreen view mirror each other (title, cover, play state, seek bar, timeline, shuffle/repeat buttons); keep new player features in sync in both. Shuffle state lives in `state.order`/`state.queuePos` and `player-extras.js`; repeat cycles `off` → `all` → `one`. Swipe gestures use Pointer Events and ignore `pointerType === 'mouse'` so clicks stay unchanged; keep button alternatives for every gesture.
-- **Track `•••` menu:** `track-menu.js` owns the shared menu and the notice popup. The menu entries (Play next, Add to queue, Add to playlist, Show credits) are intentionally placeholders: each must only open the notice that these functions exist only in the real Speciely, not in Sampler. Do not wire them to real playback, queue, or credit actions.
+- **Track `•••` menu:** `track-menu.js` owns the shared menu and the notice popup. The menu groups (Play next, Add to queue / Add to playlist, Save to your library / Go to artist, Go to album, Share / Show credits) are intentionally placeholders: each must only open the notice that these options exist only in the real Speciely, not in Sampler. Do not wire them to real playback, queue, library, navigation, share, or credit actions. Menu labels use a slightly smaller font than track titles; the menu scrolls inside the viewport on short screens.
 - **Media:** keep demo files small. Audio is MP3; covers are compressed JPEG/WebP/SVG. Do not commit files larger than necessary (GitHub blocks pushes over 100 MB per file, and the template should stay light).
 
 ## Local workflow
@@ -116,7 +116,8 @@ Manual checks for UI or player changes:
 - Shuffle cycles through every track once without repeats and stops at the end when repeat is off; repeat cycles off → all → one; repeat one replays the track and repeat all wraps from the last track to the first.
 - Share copies the link and shows a toast when the Web Share API is unavailable; buttons announce their labels and state changes.
 - Set `language: "de"` in `album.yml`: page texts, `aria-label`s, `<html lang>`, header total (`1 Min.`), and dialog labels switch to German; missing keys fall back to English. Check that files in `src/assets/i18n/` (all keys of `en.json` present) load without console errors.
-- Each track row has a `•••` button behind its duration. Clicking it opens a menu with Play next, Add to queue, Add to playlist, and Show credits; each entry shows the "Only in the real Speciely" notice popup without changing playback or the queue. Escape, the button, or a backdrop click closes the popup and returns focus to the `•••` button; arrow keys, Home, End, and Escape work in the menu.
+- Each track row has a `•••` button behind its duration. Clicking it opens a menu with Play next, Add to queue, Add to playlist, Save to your library, Go to artist, Go to album, Share, and Show credits in separated groups; each entry shows the "Only in the real Speciely" notice popup without changing playback or the queue. Escape, the button, or a backdrop click closes the popup and returns focus to the `•••` button; arrow keys, Home, End, and Escape work in the menu. On short screens the menu scrolls inside the viewport and stays open while it scrolls.
+- The top bar shows the rounded-square logo tile with the **S** and the spark; `favicon.svg` and the PNG icons show the same mark.
 - With touch events or a phone: swipe up on the player bar opens fullscreen, swipe left/right changes tracks, swipe down on the artwork closes fullscreen.
 - `manifest.webmanifest` and the icon PNGs load without errors; the manifest lists 192 px, 512 px, maskable, and SVG icons.
 - With `prefers-reduced-motion: reduce`, page animations are off and the fullscreen player opens and closes without the fade delay.

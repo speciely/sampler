@@ -4,6 +4,17 @@ All notable changes to Speciely Sampler are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- More entries in the track `•••` menu, grouped with separators like in Spotify: **Play next**, **Add to queue**, **Add to playlist**, **Save to your library**, **Go to artist**, **Go to album**, **Share**, and **Show credits**. Every entry still opens the notice that these options only exist in the real Speciely.
+
+### Changed
+
+- New Speciely logo: a rounded square with a bold **S** and a small spark, replacing the old music note. Updated the top bar mark, `favicon.svg`, and the app icons (`icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`).
+- The track `•••` menu now uses a slightly smaller font. On short screens the menu scrolls instead of leaving the viewport.
+
 ## [1.0.3] - 2026-12-18
 
 ### Added

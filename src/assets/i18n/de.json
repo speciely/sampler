@@ -55,8 +55,11 @@
   "playNext": "Als Nächstes abspielen",
   "addToQueue": "Zur Warteschlange hinzufügen",
   "addToPlaylist": "Zur Playlist hinzufügen",
+  "saveToLibrary": "Zu deiner Bibliothek hinzufügen",
+  "goToArtist": "Zum Künstler",
+  "goToAlbum": "Zum Album",
   "showCredits": "Credits anzeigen",
   "unavailableTitle": "Nur im echten Speciely",
-  "unavailableMessage": "„{feature}“ ist in Sampler nicht verfügbar. Funktionen wie „Als Nächstes abspielen“, „Zur Warteschlange hinzufügen“, „Zur Playlist hinzufügen“ und „Credits anzeigen“ gibt es nur im echten Speciely.",
+  "unavailableMessage": "„{feature}“ ist in Sampler nicht verfügbar. Optionen wie „Als Nächstes abspielen“, „Zur Warteschlange hinzufügen“ und „Zur Playlist hinzufügen“ gibt es nur im echten Speciely.",
   "unavailableClose": "Alles klar"
 }

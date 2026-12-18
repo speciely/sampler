@@ -8,11 +8,23 @@
 
   const S = (window.Sampler = window.Sampler || {});
 
-  const MENU_ITEMS = [
-    { key: 'playNext', icon: 'next' },
-    { key: 'addToQueue', icon: 'listPlus' },
-    { key: 'addToPlaylist', icon: 'plusSquare' },
-    { key: 'showCredits', icon: 'info' },
+  const MENU_GROUPS = [
+    [
+      { key: 'playNext', icon: 'next' },
+      { key: 'addToQueue', icon: 'listPlus' },
+    ],
+    [
+      { key: 'addToPlaylist', icon: 'plusSquare' },
+      { key: 'saveToLibrary', icon: 'heart' },
+    ],
+    [
+      { key: 'goToArtist', icon: 'user' },
+      { key: 'goToAlbum', icon: 'disc' },
+      { key: 'share', icon: 'share' },
+    ],
+    [
+      { key: 'showCredits', icon: 'info' },
+    ],
   ];
 
   S.initTrackMenu = function initTrackMenu() {
@@ -25,16 +37,24 @@
     menu.setAttribute('aria-label', S.t('trackOptions'));
     menu.hidden = true;
 
-    const items = MENU_ITEMS.map((entry) => {
-      const item = S.el('button', 'track-menu-item');
-      item.type = 'button';
-      item.setAttribute('role', 'menuitem');
-      item.setAttribute('tabindex', '-1');
-      item.dataset.action = entry.key;
-      item.innerHTML = `${S.icon(entry.icon)}<span class="track-menu-label"></span>`;
-      item.querySelector('.track-menu-label').textContent = S.t(entry.key);
-      menu.append(item);
-      return item;
+    const items = [];
+    MENU_GROUPS.forEach((group, groupIndex) => {
+      if (groupIndex > 0) {
+        const separator = S.el('div', 'track-menu-sep');
+        separator.setAttribute('role', 'separator');
+        menu.append(separator);
+      }
+      group.forEach((entry) => {
+        const item = S.el('button', 'track-menu-item');
+        item.type = 'button';
+        item.setAttribute('role', 'menuitem');
+        item.setAttribute('tabindex', '-1');
+        item.dataset.action = entry.key;
+        item.innerHTML = `${S.icon(entry.icon)}<span class="track-menu-label"></span>`;
+        item.querySelector('.track-menu-label').textContent = S.t(entry.key);
+        menu.append(item);
+        items.push(item);
+      });
     });
 
     const backdrop = S.el('div', 'notice-backdrop');
@@ -119,8 +139,11 @@
       closeMenu(false);
     }
 
-    function onViewportChange() {
-      if (menuIsOpen()) closeMenu(false);
+    function onViewportChange(event) {
+      if (!menuIsOpen()) return;
+      /* Let the menu scroll itself on short screens. */
+      if (event && event.type === 'scroll' && event.target instanceof Node && menu.contains(event.target)) return;
+      closeMenu(false);
     }
 
     function onMenuKeydown(event) {
