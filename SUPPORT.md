@@ -108,7 +108,7 @@ On phones that support the Web Share API, **Share** opens the system share sheet
 
 ### Why do Play next, Add to queue, and other track options only show a notice?
 
-That is intentional. The `•••` menu behind each track duration is a preview of Speciely options. Sampler is only a static album template, so **Play next**, **Add to queue**, **Add to playlist**, and **Show credits** do not change playback or build a queue here. Each entry opens a popup that explains these functions only exist in the real Speciely.
+That is intentional. The `•••` menu behind each track duration is a preview of Speciely options. Sampler is only a static album template, so **Play next**, **Add to queue**, **Add to playlist**, **Save to your library**, **Go to artist**, **Go to album**, **Share**, and **Show credits** do not change playback here. Each entry opens a popup that explains these options only exist in the real Speciely.
 
 ### Swipe gestures
 
