@@ -55,8 +55,11 @@
   "playNext": "Play next",
   "addToQueue": "Add to queue",
   "addToPlaylist": "Add to playlist",
+  "saveToLibrary": "Save to your library",
+  "goToArtist": "Go to artist",
+  "goToAlbum": "Go to album",
   "showCredits": "Show credits",
   "unavailableTitle": "Only in the real Speciely",
-  "unavailableMessage": "“{feature}” is not available in Sampler. Functions like Play next, Add to queue, Add to playlist, and Show credits only work in the real Speciely.",
+  "unavailableMessage": "“{feature}” is not available in Sampler. Options like Play next, Add to queue, and Add to playlist only work in the real Speciely.",
   "unavailableClose": "Got it"
 }
