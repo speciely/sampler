@@ -34,6 +34,10 @@
     chevronDown: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><polyline points="6 9 12 15 18 9"/></svg>`,
     clock: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
     link: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+    share: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>`,
+    shuffle: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.8-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>`,
+    repeat: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
+    repeatOne: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></svg>`,
     alert: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`,
   };
 
@@ -59,6 +63,18 @@
     }, 6000);
   };
 
+  let announceTimer = 0;
+
+  S.announce = function announce(message) {
+    const region = document.getElementById('sr-announcer');
+    if (!region) return;
+    region.textContent = '';
+    window.clearTimeout(announceTimer);
+    announceTimer = window.setTimeout(() => {
+      region.textContent = message;
+    }, 40);
+  };
+
   S.applyCover = function applyCover(img, src, alt) {
     img.alt = alt || '';
     img.onerror = () => {
@@ -79,10 +95,12 @@
 
   S.formatTotal = function formatTotal(seconds) {
     const minutes = Math.max(1, Math.round(seconds / 60));
-    if (minutes < 60) return `${minutes} min`;
+    const min = S.t ? S.t('minuteShort') : 'min';
+    const hr = S.t ? S.t('hourShort') : 'hr';
+    if (minutes < 60) return `${minutes} ${min}`;
     const hours = Math.floor(minutes / 60);
     const rest = minutes % 60;
-    return rest ? `${hours} hr ${rest} min` : `${hours} hr`;
+    return rest ? `${hours} ${hr} ${rest} ${min}` : `${hours} ${hr}`;
   };
 
   S.parseDuration = function parseDuration(value) {
@@ -115,5 +133,101 @@
   S.resolveAsset = function resolveAsset(value, label) {
     if (value === null || value === undefined || value === '') return '';
     return S.resolvePath(value, label);
+  };
+
+  /* Colour helpers: readable button text and readable accent text on dark. */
+  function parseHex(hex) {
+    const clean = String(hex || '').trim().replace(/^#/, '');
+    let r;
+    let g;
+    let b;
+    if (clean.length === 3 || clean.length === 4) {
+      r = parseInt(clean[0] + clean[0], 16);
+      g = parseInt(clean[1] + clean[1], 16);
+      b = parseInt(clean[2] + clean[2], 16);
+    } else if (clean.length === 6 || clean.length === 8) {
+      r = parseInt(clean.slice(0, 2), 16);
+      g = parseInt(clean.slice(2, 4), 16);
+      b = parseInt(clean.slice(4, 6), 16);
+    } else {
+      return null;
+    }
+    if (![r, g, b].every(Number.isFinite)) return null;
+    return { r, g, b };
+  }
+
+  function channelLum(value) {
+    const s = value / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  }
+
+  function luminance(rgb) {
+    return 0.2126 * channelLum(rgb.r) + 0.7152 * channelLum(rgb.g) + 0.0722 * channelLum(rgb.b);
+  }
+
+  function contrast(a, b) {
+    const hi = Math.max(a, b);
+    const lo = Math.min(a, b);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function toHex(rgb) {
+    return `#${[rgb.r, rgb.g, rgb.b].map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')}`;
+  }
+
+  S.contrastInk = function contrastInk(hex) {
+    const rgb = parseHex(hex) || parseHex(S.DEFAULT_ACCENT);
+    const lum = luminance(rgb);
+    return contrast(lum, 0) >= contrast(lum, 1) ? '#000000' : '#ffffff';
+  };
+
+  S.readableAccent = function readableAccent(hex) {
+    const rgb = parseHex(hex) || parseHex(S.DEFAULT_ACCENT);
+    const panelLum = luminance({ r: 18, g: 18, b: 18 });
+    if (contrast(luminance(rgb), panelLum) >= 4.5) return toHex(rgb);
+    for (let step = 1; step <= 20; step++) {
+      const t = step / 20;
+      const mixed = {
+        r: rgb.r + (255 - rgb.r) * t,
+        g: rgb.g + (255 - rgb.g) * t,
+        b: rgb.b + (255 - rgb.b) * t,
+      };
+      if (contrast(luminance(mixed), panelLum) >= 4.5) return toHex(mixed);
+    }
+    return '#ffffff';
+  };
+
+  /* Share sheet when available, clipboard copy otherwise. */
+  S.shareUrl = async function shareUrl(url, title, text) {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return 'shared';
+      } catch (error) {
+        if (error && error.name === 'AbortError') return 'cancelled';
+      }
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(url);
+        return 'copied';
+      }
+    } catch (_) {
+      /* Fall back to a temporary text area below. */
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = url;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      return ok ? 'copied' : 'failed';
+    } catch (_) {
+      return 'failed';
+    }
   };
 })();

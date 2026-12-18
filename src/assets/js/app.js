@@ -1,6 +1,6 @@
 /*
  * Speciely Sampler — renders the album page and error view, then starts the app.
- * Load this file after core.js, config.js, player.js, and player-events.js.
+ * Load this file after core.js, i18n.js, config.js, player.js, and player-events.js.
  */
 (() => {
   'use strict';
@@ -14,8 +14,9 @@
 
     const box = S.el('section', 'state state--error');
     box.setAttribute('role', 'alert');
-    box.innerHTML = `<span class="state-icon">${S.icon('alert')}</span><h1 class="state-title">Could not load the album</h1><p class="state-message"></p><p class="state-hint">Check <code>src/content/album.yml</code> and the track files, then reload the page. Help is in <code>src/README.md</code> and <code>SUPPORT.md</code>.</p>`;
-    box.querySelector('.state-message').textContent = error && error.message ? error.message : 'An unknown error occurred.';
+    box.innerHTML = `<span class="state-icon">${S.icon('alert')}</span><h1 class="state-title"></h1><p class="state-message"></p><p class="state-hint">${S.t('errorHint')}</p>`;
+    box.querySelector('.state-title').textContent = S.t('errorTitle');
+    box.querySelector('.state-message').textContent = error && error.message ? error.message : S.t('errorUnknown');
     S.app.append(box);
   }
 
@@ -34,7 +35,7 @@
       expanded = !expanded;
       wrap.classList.toggle('is-expanded', expanded);
       toggle.setAttribute('aria-expanded', String(expanded));
-      toggle.textContent = expanded ? 'Less' : 'More…';
+      toggle.textContent = S.t(expanded ? 'less' : 'more');
       measure();
     });
 
@@ -48,10 +49,12 @@
 
   function renderApp(album, tracks) {
     document.documentElement.style.setProperty('--accent', album.accent);
+    document.documentElement.style.setProperty('--accent-ink', S.contrastInk(album.accent));
+    document.documentElement.style.setProperty('--accent-text', S.readableAccent(album.accent));
     document.title = `${album.title} – ${album.artist}`;
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute('content', album.description || `Listen to ${album.title} by ${album.artist} directly on this page.`);
+      metaDescription.setAttribute('content', album.description || S.t('metaDescription', { title: album.title, artist: album.artist }));
     }
 
     const hasTracks = tracks.length > 0;
@@ -59,36 +62,37 @@
     S.app.innerHTML = `
       <section class="hero" aria-labelledby="album-title">
         <div class="hero-inner">
-          <div class="hero-cover"><img id="hero-cover-img" decoding="async" width="800" height="800" alt=""></div>
+          <div class="hero-cover"><img id="hero-cover-img" decoding="async" fetchpriority="high" width="800" height="800" alt=""></div>
           <div class="hero-info">
-            <p class="eyebrow">Album</p>
+            <p class="eyebrow">${S.t('eyebrow')}</p>
             <h1 class="hero-title" id="album-title"></h1>
             <p class="hero-artist" id="album-artist"></p>
             <div class="hero-desc-wrap" id="album-desc-wrap" hidden>
               <p class="hero-desc" id="album-desc"></p>
-              <button class="desc-toggle" id="desc-toggle" type="button" aria-expanded="false" aria-controls="album-desc" hidden>More…</button>
+              <button class="desc-toggle" id="desc-toggle" type="button" aria-expanded="false" aria-controls="album-desc" hidden>${S.t('more')}</button>
             </div>
             <div class="hero-actions" id="hero-actions">
-              <button class="play-circle" id="hero-play" type="button" aria-label="Play album" title="Play album">${S.icon('play')}</button>
+              <button class="play-circle" id="hero-play" type="button" aria-label="${S.t('playAlbum')}" title="${S.t('playAlbum')}">${S.icon('play')}</button>
+              <button class="pill-link pill-share" id="btn-share" type="button" aria-label="${S.t('share')}" title="${S.t('share')}">${S.icon('share')}<span>${S.t('share')}</span></button>
             </div>
           </div>
         </div>
       </section>
-      <section class="tracklist-panel" aria-label="Tracks">
+      <section class="tracklist-panel" aria-label="${S.t('tracksLabel')}">
         <div class="tracklist-head" aria-hidden="true">
-          <span>#</span><span>Title</span><span>${S.icon('clock')}</span>
+          <span>#</span><span>${S.t('titleColumn')}</span><span>${S.icon('clock')}</span>
         </div>
         <ol class="tracklist" id="tracklist"></ol>
       </section>
     `;
 
     document.getElementById('album-title').textContent = album.title;
-    S.applyCover(document.getElementById('hero-cover-img'), album.cover, `${album.title} cover`);
+    S.applyCover(document.getElementById('hero-cover-img'), album.cover, S.t('albumCoverAlt', { title: album.title }));
 
     const artistLine = document.getElementById('album-artist');
     const metaParts = [];
     if (album.year !== null) metaParts.push(String(album.year));
-    metaParts.push(hasTracks ? `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}` : 'No tracks yet');
+    metaParts.push(hasTracks ? S.t(tracks.length === 1 ? 'trackCountOne' : 'trackCountMany', { count: tracks.length }) : S.t('noTracks'));
     artistLine.append(S.el('span', 'artist-name', album.artist));
     metaParts.forEach((part) => {
       const dot = S.el('span', 'dot', '•');
@@ -130,12 +134,13 @@
 
     const list = document.getElementById('tracklist');
     if (!hasTracks) {
-      list.append(S.el('li', 'tracklist-empty', 'No tracks yet. Add track files to the "tracks" list in content/album.yml.'));
+      list.append(S.el('li', 'tracklist-empty', S.t('emptyList')));
       return;
     }
 
     tracks.forEach((track, index) => {
       const item = S.el('li', 'track');
+      item.style.setProperty('--i', String(Math.min(index, 8)));
       const button = S.el('button', 'track-btn');
       button.type = 'button';
       button.innerHTML = `
@@ -157,6 +162,7 @@
     });
 
     const player = S.initPlayer(album, tracks);
+    S.extendPlayer(player);
     S.bindPlayerEvents(player);
     player.loadDurations();
   }
@@ -164,6 +170,7 @@
   async function main() {
     try {
       const { album, tracks } = await S.loadAlbum();
+      S.setLanguage(album.language);
       renderApp(album, tracks);
     } catch (error) {
       console.error('[Sampler]', error);

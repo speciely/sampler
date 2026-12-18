@@ -5,18 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#121212">
   <meta name="description" content="An album showcase built with Speciely Sampler.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sampler">
   <title>Sampler</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="apple-touch-icon" href="assets/img/icon-180.png">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/enhancements.css">
   <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/i18n.js"></script>
   <script defer src="assets/js/config.js"></script>
   <script defer src="assets/js/player.js"></script>
+  <script defer src="assets/js/player-extras.js"></script>
   <script defer src="assets/js/player-events.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main" data-i18n="skipToContent">Skip to content</a>
 
   <header class="topbar">
     <a class="brand" href="./" aria-label="Sampler home">
@@ -31,12 +40,13 @@
     <div id="app" class="app" aria-busy="true">
       <section class="state" role="status">
         <span class="spinner" aria-hidden="true"></span>
-        <p class="state-text">Loading album…</p>
+        <p class="state-text" data-i18n="loading">Loading album…</p>
       </section>
     </div>
   </main>
 
   <div id="player-root"></div>
+  <div id="sr-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <noscript>
