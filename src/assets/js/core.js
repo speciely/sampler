@@ -43,6 +43,9 @@
     listPlus: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><path d="M11 12H3"/><path d="M16 6H3"/><path d="M16 18H3"/><path d="M18 9v6"/><path d="M21 12h-6"/></svg>`,
     plusSquare: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>`,
     info: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`,
+    heart: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
+    user: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+    disc: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE_SVG}><circle cx="12" cy="12" r="10"/><path d="M6 12c0-1.7.7-3.2 2-4.2"/><circle cx="12" cy="12" r="2"/><path d="M18 12c0 1.7-.7 3.2-2 4.2"/></svg>`,
   };
 
   S.icon = function icon(name) {
