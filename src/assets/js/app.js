@@ -1,6 +1,7 @@
 /*
  * Speciely Sampler — renders the album page and error view, then starts the app.
- * Load this file after core.js, i18n.js, config.js, player.js, and player-events.js.
+ * Load this file after core.js, i18n.js, config.js, player.js, player-extras.js,
+ * player-events.js, and track-menu.js.
  */
 (() => {
   'use strict';
@@ -12,11 +13,17 @@
     S.app.setAttribute('aria-busy', 'false');
     S.app.innerHTML = '';
 
+    /* Fall back to English text when even en.json could not be loaded. */
+    function label(key, fallback) {
+      const value = S.t(key);
+      return value === key ? fallback : value;
+    }
+
     const box = S.el('section', 'state state--error');
     box.setAttribute('role', 'alert');
-    box.innerHTML = `<span class="state-icon">${S.icon('alert')}</span><h1 class="state-title"></h1><p class="state-message"></p><p class="state-hint">${S.t('errorHint')}</p>`;
-    box.querySelector('.state-title').textContent = S.t('errorTitle');
-    box.querySelector('.state-message').textContent = error && error.message ? error.message : S.t('errorUnknown');
+    box.innerHTML = `<span class="state-icon">${S.icon('alert')}</span><h1 class="state-title"></h1><p class="state-message"></p><p class="state-hint">${label('errorHint', 'Check <code>src/README.md</code> and <code>SUPPORT.md</code> for help, then reload the page.')}</p>`;
+    box.querySelector('.state-title').textContent = label('errorTitle', 'Could not load the album');
+    box.querySelector('.state-message').textContent = error && error.message ? error.message : label('errorUnknown', 'An unknown error occurred.');
     S.app.append(box);
   }
 
@@ -157,11 +164,19 @@
       button.querySelector('.track-title').textContent = track.title;
       button.querySelector('.track-artist').textContent = track.artist;
       button.querySelector('.track-duration').textContent = track.duration !== null ? S.formatTime(track.duration) : '';
-      item.append(button);
+      const menuButton = S.el('button', 'icon-btn track-menu-btn');
+      menuButton.type = 'button';
+      menuButton.setAttribute('aria-label', S.t('trackOptionsFor', { title: track.title }));
+      menuButton.setAttribute('aria-haspopup', 'menu');
+      menuButton.setAttribute('aria-expanded', 'false');
+      menuButton.setAttribute('aria-controls', 'track-menu');
+      menuButton.innerHTML = S.icon('more');
+      item.append(button, menuButton);
       list.append(item);
     });
 
     const player = S.initPlayer(album, tracks);
+    S.initTrackMenu();
     S.extendPlayer(player);
     S.bindPlayerEvents(player);
     player.loadDurations();
@@ -169,8 +184,9 @@
 
   async function main() {
     try {
+      await S.setLanguage('en');
       const { album, tracks } = await S.loadAlbum();
-      S.setLanguage(album.language);
+      await S.setLanguage(album.language);
       renderApp(album, tracks);
     } catch (error) {
       console.error('[Sampler]', error);
